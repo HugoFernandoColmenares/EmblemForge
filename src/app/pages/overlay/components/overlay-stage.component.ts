@@ -1,0 +1,19 @@
+import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
+import type { OverlayState } from '@core/interfaces/overlay.interface';
+
+@Component({
+  selector: 'app-overlay-stage',
+  templateUrl: './overlay-stage.component.html',
+  styleUrl: './overlay-stage.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'stage' },
+})
+export class OverlayStageComponent {
+  readonly state = input.required<OverlayState>();
+  readonly showControls = output<void>();
+  private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('hud');
+
+  preview(): ElementRef<HTMLCanvasElement> | undefined {
+    return this.canvas();
+  }
+}

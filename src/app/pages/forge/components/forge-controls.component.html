@@ -1,0 +1,103 @@
+<app-panel-card title="1. Escudo">
+  <button panelAction type="button" class="btn btn-ghost" (click)="exampleRequested.emit()">Ejemplo</button>
+  <label class="dropzone" [class.is-dragover]="dragging()" (dragover)="over($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+    <strong>Sube un PNG sin fondo</strong>
+    <span class="hint">Arrastra el archivo o pulsa para elegirlo</span>
+    <input class="sr-only" type="file" accept="image/png,image/webp,image/svg+xml" (change)="choose($event)" />
+  </label>
+  <label class="stack-xs">
+    <span class="hint">Grosor 3D · {{ project().depth | number: '1.2-2' }}</span>
+    <input class="range" type="range" min="0.04" max="0.45" step="0.01" [value]="project().depth" (input)="patch({ depth: numberValue($event, project().depth) })" />
+  </label>
+  <label class="stack-xs">
+    <span class="hint">Brillo metálico · {{ project().metalness | number: '1.2-2' }}</span>
+    <input class="range" type="range" min="0" max="1" step="0.05" [value]="project().metalness" (input)="patch({ metalness: numberValue($event, project().metalness) })" />
+  </label>
+</app-panel-card>
+
+<app-panel-card title="2. Plantilla">
+  <div class="choice-grid">
+    @for (item of templates; track item.id) {
+      <button type="button" class="choice" [class.choice-wide]="item.wide" [class.is-active]="project().template === item.id" [attr.aria-pressed]="project().template === item.id" (click)="patch({ template: item.id })">
+        <strong>{{ item.name }}</strong>
+        <small>{{ item.description }}</small>
+      </button>
+    }
+  </div>
+</app-panel-card>
+
+<app-panel-card title="3. Escenario">
+  <label class="stack-xs">
+    <span class="hint">Partículas · {{ project().fxIntensity | number: '1.1-1' }}</span>
+    <input class="range" type="range" min="0" max="2" step="0.1" [value]="project().fxIntensity" (input)="patch({ fxIntensity: numberValue($event, project().fxIntensity) })" />
+  </label>
+  <label class="stack-xs">
+    <span class="hint">Grietas · {{ project().crackIntensity | number: '1.1-1' }}</span>
+    <input class="range" type="range" min="0" max="2" step="0.1" [value]="project().crackIntensity" (input)="patch({ crackIntensity: numberValue($event, project().crackIntensity) })" />
+  </label>
+  <label class="stack-xs">
+    <span class="hint">Fondo</span>
+    <select class="control" [value]="project().bgTheme" (change)="patch({ bgTheme: themeValue($event) })">
+      @for (theme of themes; track theme.id) {
+        <option [value]="theme.id">{{ theme.label }}</option>
+      }
+    </select>
+  </label>
+  <label class="stack-xs">
+    <span class="hint">Formato</span>
+    <select class="control" [value]="project().aspect" (change)="patch({ aspect: aspectValue($event) })">
+      @for (aspect of aspects; track aspect.id) {
+        <option [value]="aspect.id">{{ aspect.label }}</option>
+      }
+    </select>
+  </label>
+</app-panel-card>
+
+<app-panel-card title="4. Textos">
+  <label class="stack-xs">
+    <span class="hint">Título</span>
+    <input class="control" type="text" [value]="project().title.text" (input)="patchTitle({ text: textValue($event) })" />
+  </label>
+  <div class="grid-3">
+    <label class="stack-xs"><span class="hint">Inicio</span><input class="control" type="number" min="0" max="15" step="0.1" [value]="project().title.start" (input)="patchTitle({ start: numberValue($event, project().title.start) })" /></label>
+    <label class="stack-xs"><span class="hint">Fin</span><input class="control" type="number" min="0.2" max="15" step="0.1" [value]="project().title.end" (input)="patchTitle({ end: numberValue($event, project().title.end) })" /></label>
+    <label class="stack-xs"><span class="hint">Color</span><input class="control" type="color" [value]="project().title.color" (input)="patchTitle({ color: textValue($event) })" /></label>
+  </div>
+  <div class="grid-2">
+    <label class="stack-xs">
+      <span class="hint">Animación</span>
+      <select class="control" [value]="project().title.anim" (change)="patchTitle({ anim: animValue($event) })">
+        @for (item of titleAnimations; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+      </select>
+    </label>
+    <label class="stack-xs">
+      <span class="hint">Fuente</span>
+      <select class="control" [value]="project().title.font" (change)="patchTitle({ font: fontValue($event) })">
+        @for (item of fonts; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+      </select>
+    </label>
+  </div>
+  <label class="stack-xs">
+    <span class="hint">Subtítulo</span>
+    <input class="control" type="text" [value]="project().subtitle.text" (input)="patchSubtitle({ text: textValue($event) })" />
+  </label>
+  <div class="grid-3">
+    <label class="stack-xs"><span class="hint">Inicio</span><input class="control" type="number" min="0" max="15" step="0.1" [value]="project().subtitle.start" (input)="patchSubtitle({ start: numberValue($event, project().subtitle.start) })" /></label>
+    <label class="stack-xs"><span class="hint">Fin</span><input class="control" type="number" min="0.2" max="15" step="0.1" [value]="project().subtitle.end" (input)="patchSubtitle({ end: numberValue($event, project().subtitle.end) })" /></label>
+    <label class="stack-xs"><span class="hint">Color</span><input class="control" type="color" [value]="project().subtitle.color" (input)="patchSubtitle({ color: textValue($event) })" /></label>
+  </div>
+  <div class="grid-2">
+    <label class="stack-xs">
+      <span class="hint">Animación</span>
+      <select class="control" [value]="project().subtitle.anim" (change)="patchSubtitle({ anim: animValue($event) })">
+        @for (item of subtitleAnimations; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+      </select>
+    </label>
+    <label class="stack-xs">
+      <span class="hint">Posición</span>
+      <select class="control" [value]="project().textPos" (change)="patch({ textPos: positionValue($event) })">
+        @for (item of positions; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+      </select>
+    </label>
+  </div>
+</app-panel-card>

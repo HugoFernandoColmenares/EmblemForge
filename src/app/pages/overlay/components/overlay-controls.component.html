@@ -1,0 +1,63 @@
+<app-panel-card title="Estilo">
+  <div class="choice-grid">
+    <button type="button" class="choice" [class.is-active]="state().visualStyle === 'arcade'" (click)="chooseStyle('arcade')">Arcade</button>
+    <button type="button" class="choice" [class.is-active]="state().visualStyle === 'manuscript'" (click)="chooseStyle('manuscript')">Manual antiguo</button>
+  </div>
+  <label class="stack-xs">
+    <span class="hint">Tema</span>
+    <select class="control" [value]="state().theme" (change)="chooseTheme(themeId($event))">
+      @for (theme of themes; track theme.id) { <option [value]="theme.id">{{ theme.label }}</option> }
+    </select>
+  </label>
+  <label class="stack-xs">
+    <span class="hint">Fondo de vista previa</span>
+    <select class="control" [value]="state().backdrop" (change)="patch({ backdrop: backdropId($event) })">
+      @for (item of backdrops; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+    </select>
+  </label>
+</app-panel-card>
+
+<app-panel-card title="Combatientes">
+  <div class="grid-2">
+    <label class="stack-xs"><span class="hint">Nombre P1</span><input class="control" type="text" [value]="state().p1Name" (input)="patch({ p1Name: text($event) })" /></label>
+    <label class="stack-xs"><span class="hint">Nombre P2</span><input class="control" type="text" [value]="state().p2Name" (input)="patch({ p2Name: text($event) })" /></label>
+    <label class="stack-xs"><span class="hint">Color P1</span><input class="control" type="color" [value]="state().p1Color" (input)="patch({ p1Color: text($event) })" /></label>
+    <label class="stack-xs"><span class="hint">Color P2</span><input class="control" type="color" [value]="state().p2Color" (input)="patch({ p2Color: text($event) })" /></label>
+  </div>
+  @if (state().visualStyle === 'arcade') {
+    <label class="row">
+      <input type="checkbox" [checked]="state().showHealth" (change)="patch({ showHealth: checked($event) })" />
+      <span>Barras de vida</span>
+    </label>
+    @if (state().showHealth) {
+      <label class="stack-xs"><span class="hint">Vida P1 · {{ state().p1Health }}%</span><input class="range" type="range" min="0" max="100" [value]="state().p1Health" (input)="patch({ p1Health: number($event, state().p1Health) })" /></label>
+      <label class="stack-xs"><span class="hint">Vida P2 · {{ state().p2Health }}%</span><input class="range" type="range" min="0" max="100" [value]="state().p2Health" (input)="patch({ p2Health: number($event, state().p2Health) })" /></label>
+    }
+  }
+  <p class="hint">Puntos P1</p>
+  <div class="points">
+    @for (point of pointScale; track point) {
+      <button type="button" class="btn btn-secondary" [class.is-active]="state().p1Points === point" (click)="setPoints('p1', point)">{{ point }}</button>
+    }
+  </div>
+  <p class="hint">Puntos P2</p>
+  <div class="points">
+    @for (point of pointScale; track point) {
+      <button type="button" class="btn btn-secondary" [class.is-active]="state().p2Points === point" (click)="setPoints('p2', point)">{{ point }}</button>
+    }
+  </div>
+</app-panel-card>
+
+<app-panel-card title="Centro">
+  <div class="grid-2">
+    <label class="stack-xs"><span class="hint">Texto central</span><input class="control" type="text" [value]="state().centerMain" (input)="patch({ centerMain: text($event) })" /></label>
+    <label class="stack-xs"><span class="hint">Ronda</span><input class="control" type="text" [value]="state().roundText" (input)="patch({ roundText: text($event) })" /></label>
+  </div>
+  <div class="row">
+    <button type="button" class="btn btn-secondary" (click)="swap()">Intercambiar</button>
+    <button type="button" class="btn btn-secondary" (click)="patch({ p1Points: 0, p2Points: 0 })">Reiniciar puntos</button>
+    <button type="button" class="btn btn-ghost" (click)="patch({ controlsHidden: true })">Ocultar panel</button>
+    <button type="button" class="btn btn-primary" (click)="exportPng.emit()">PNG transparente</button>
+  </div>
+  @if (notice()) { <p class="status" aria-live="polite">{{ notice() }}</p> }
+</app-panel-card>

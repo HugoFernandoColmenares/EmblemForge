@@ -1,0 +1,46 @@
+<app-panel-card title="I. Participantes">
+  <label class="stack-xs">
+    <span class="hint">Título del pergamino</span>
+    <input class="control" type="text" [value]="title()" (input)="titleChange.emit(text($event))" />
+  </label>
+  <label class="stack-xs">
+    <span class="hint">Combatientes, uno por línea</span>
+    <textarea class="textarea" rows="6" [value]="participants()" (input)="participantsChange.emit(text($event))"></textarea>
+  </label>
+  <div class="row">
+    <button type="button" class="btn btn-primary" (click)="generate.emit()">Generar cuadro</button>
+    <button type="button" class="btn btn-secondary" (click)="randomize.emit()">Sortear vencedores</button>
+  </div>
+</app-panel-card>
+
+<app-panel-card title="II. Vencedores">
+  <div class="match-list">
+    @for (round of tournament().rondas; track $index; let roundIndex = $index) {
+      @for (match of round.combates; track match.id ?? $index; let matchIndex = $index) {
+        <article class="match-card">
+          <p class="meta">{{ round.nombre }} · {{ match.id }}</p>
+          <div class="row">
+            <button type="button" class="pick" [class.is-winner]="side(match) === 'izquierda'" (click)="winner.emit({ roundIndex, matchIndex, side: 'izquierda' })">{{ match.izquierda }}</button>
+            <span class="hint">VS</span>
+            <button type="button" class="pick" [class.is-winner]="side(match) === 'derecha'" (click)="winner.emit({ roundIndex, matchIndex, side: 'derecha' })">{{ match.derecha }}</button>
+          </div>
+        </article>
+      }
+    }
+  </div>
+</app-panel-card>
+
+<app-panel-card title="III. Códice JSON">
+  <textarea class="textarea" rows="8" spellcheck="false" [value]="jsonText()" (input)="jsonChange.emit(text($event))"></textarea>
+  <div class="row">
+    <button type="button" class="btn btn-primary" (click)="applyJson.emit()">Aplicar JSON</button>
+    <button type="button" class="btn btn-secondary" (click)="downloadJson.emit()">Guardar .json</button>
+    <label class="btn btn-secondary">
+      Cargar .json
+      <input class="sr-only" type="file" accept=".json,application/json" (change)="choose($event)" />
+    </label>
+  </div>
+  @if (status().text) {
+    <p class="status" [class.is-error]="status().error" aria-live="polite">{{ status().text }}</p>
+  }
+</app-panel-card>

@@ -1,0 +1,37 @@
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import type { CodexGifScale, CodexPlaybackSnapshot } from '@core/interfaces/codex.interface';
+import { inputNumber, inputText } from '@core/services/utils/dom-value';
+
+@Component({
+  selector: 'app-codex-stage',
+  imports: [DecimalPipe],
+  templateUrl: './codex-stage.component.html',
+  styleUrl: './codex-stage.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'stage' },
+})
+export class CodexStageComponent {
+  readonly playback = input.required<CodexPlaybackSnapshot>();
+  readonly ready = input(false);
+  readonly togglePlay = output<void>();
+  readonly restart = output<void>();
+  readonly seek = output<number>();
+  readonly exportVideo = output<void>();
+  readonly exportGif = output<CodexGifScale>();
+  protected readonly scale = signal<CodexGifScale>('0.6667');
+  private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('stage');
+
+  preview(): ElementRef<HTMLCanvasElement> | undefined {
+    return this.canvas();
+  }
+
+  protected time(event: Event): number {
+    return inputNumber(event, 0);
+  }
+
+  protected scaleValue(event: Event): CodexGifScale {
+    const value = inputText(event);
+    return value === '0.5' || value === '1' ? value : '0.6667';
+  }
+}

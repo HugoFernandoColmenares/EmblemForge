@@ -1,59 +1,74 @@
 # EmblemForge
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.7.
+EmblemForge is a browser studio for tournament graphics. It brings three tools that used to live apart into one Angular application: a 3D emblem forge, an animated parchment bracket, and a fight HUD for OBS.
 
-## Development server
+Everything runs locally in the browser. Uploaded shields, brackets, and exports never leave the machine.
 
-To start a local development server, run:
+Author: [HugoFernandoColmenares](https://github.com/HugoFernandoColmenares)
+
+License: [MIT](LICENSE)
+
+## Studios
+
+| Route | Studio | What it does |
+| --- | --- | --- |
+| `/forge` | Forja 3D | Extrudes a PNG emblem, animates it (impact, orbit, forge, portal, or charge), and exports WebM or GIF. |
+| `/codex` | Codex Duelli | Builds a single-elimination bracket, assigns winners, plays the parchment sequence, and exports WebM, GIF, or JSON. |
+| `/overlay` | Fight HUD | Composes an arcade or manuscript scoreboard and downloads a transparent PNG. |
+
+## Screenshots
+
+### Home
+
+![EmblemForge home, with the three studio cards](docs/screenshots/home.png)
+
+### Forja 3D
+
+![3D wolf shield over a cracked obsidian floor, with the title Torneo de Armas Libre](docs/screenshots/forge.png)
+
+### Codex Duelli
+
+![Parchment bracket for Torneo de la Espada Larga](docs/screenshots/codex.png)
+
+### Fight HUD
+
+Arcade scoreboard:
+
+![Arcade HUD for RYU versus KYO KUSANAGI](docs/screenshots/overlay.png)
+
+Manuscript scoreboard:
+
+![Manuscript HUD with the round label Assault I](docs/screenshots/overlay-manuscript.png)
+
+## Requirements
+
+- Node.js 22 or newer
+- npm 10 or newer
+
+## Scripts
 
 ```bash
-ng serve
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Open `http://localhost:4200/`.
 
 ```bash
-ng generate component component-name
+npm run build
+npm test
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+`npm run build` writes the production app to `dist/EmblemForge`. The home page is prerendered. The three studios render in the browser only, because they depend on canvas, WebGL, and `MediaRecorder`. Three.js is loaded only when Forja 3D opens.
 
-```bash
-ng generate --help
-```
+`npm test` runs the Vitest suite (brand shell and the tournament engine).
 
-## Building
+## Project layout
 
-To build the project run:
+- `src/app/core` — interfaces, data, and shared services (media export, tournament engine, 3D forge, overlay drawing)
+- `src/app/shared` — header, footer, sidebar, and reusable panels
+- `src/app/pages` — home, forge, codex, and overlay
+- `docs/files/architecture_guidelines.md` — architecture, performance rules, and the expected result
+- `docs/files/design_guidelines.md` — tokens, layout, and responsive rules
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+UI state uses Angular signals. Components are standalone and use `OnPush`. Interfaces live only in `core/interfaces`.

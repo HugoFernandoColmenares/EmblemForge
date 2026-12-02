@@ -1,0 +1,56 @@
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+import type { ForgePlaybackSnapshot, ForgeProject, TrackSpan } from '@core/interfaces/forge.interface';
+import { clamp } from '@core/services/utils/easing';
+import { inputNumber } from '@core/services/utils/dom-value';
+
+@Component({
+  selector: 'app-forge-stage',
+  imports: [DecimalPipe],
+  templateUrl: './forge-stage.component.html',
+  styleUrl: './forge-stage.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'stage' },
+})
+export class ForgeStageComponent {
+  readonly project = input.required<ForgeProject>();
+  readonly playback = input.required<ForgePlaybackSnapshot>();
+  readonly ready = input(false);
+  readonly togglePlay = output<void>();
+  readonly restart = output<void>();
+  readonly seek = output<number>();
+  readonly durationChange = output<number>();
+  readonly exportVideo = output<void>();
+  readonly exportGif = output<void>();
+  private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('preview');
+
+  protected readonly playhead = computed(() => {
+    const duration = this.playback().duration || 1;
+    return clamp((this.playback().time / duration) * 100, 0, 100);
+  });
+  protected readonly titleSpan = computed(() => this.span(this.project().title.start, this.project().title.end));
+  protected readonly subtitleSpan = computed(() => this.span(this.project().subtitle.start, this.project().subtitle.end));
+
+  preview(): ElementRef<HTMLCanvasElement> | undefined {
+    return this.canvas();
+  }
+
+  protected changeDuration(event: Event): void {
+    this.durationChange.emit(Math.min(15, Math.max(2, inputNumber(event, this.project().duration))));
+  }
+
+  protected scrub(event: PointerEvent): void {
+    if (event.type === 'pointermove' && event.buttons === 0) return;
+    const track = event.currentTarget;
+    if (!(track instanceof HTMLElement)) return;
+    if (event.type === 'pointerdown') track.setPointerCapture(event.pointerId);
+    const rect = track.getBoundingClientRect();
+    this.seek.emit(rect.width === 0 ? 0 : (event.clientX - rect.left) / rect.width);
+  }
+
+  private span(start: number, end: number): TrackSpan {
+    const duration = Math.max(2, this.project().duration);
+    const left = clamp((start / duration) * 100, 0, 100);
+    return { left, width: clamp(((end - start) / duration) * 100, 2, 100 - left) };
+  }
+}

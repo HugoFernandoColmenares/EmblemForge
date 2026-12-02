@@ -1,0 +1,9 @@
+<section class="panel">
+  <div class="row-between">
+    <h2 class="panel-title">{{ title() }}</h2>
+    <ng-content select="[panelAction]" />
+  </div>
+  <div class="stack">
+    <ng-content />
+  </div>
+</section>

@@ -1,0 +1,15 @@
+<div
+  class="canvas-frame"
+  [class.backdrop-checker]="state().backdrop === 'checker'"
+  [class.backdrop-dark]="state().backdrop === 'dark'"
+  [class.backdrop-parchment]="state().backdrop === 'parchment'"
+  [class.backdrop-chroma]="state().backdrop === 'chroma'"
+  [class.backdrop-clear]="state().backdrop === 'clear'"
+>
+  <canvas #hud class="is-clear" width="1920" height="1080" aria-label="Marcador de combate"></canvas>
+</div>
+@if (state().controlsHidden) {
+  <div class="timeline">
+    <button type="button" class="btn btn-primary" (click)="showControls.emit()">Mostrar panel</button>
+  </div>
+}
