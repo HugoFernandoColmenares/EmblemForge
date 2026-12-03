@@ -68,7 +68,18 @@ npm test
 - `src/app/core` — interfaces, data, and shared services (media export, tournament engine, 3D forge, overlay drawing)
 - `src/app/shared` — header, footer, sidebar, and reusable panels
 - `src/app/pages` — home, forge, codex, and overlay
-- `docs/files/architecture_guidelines.md` — architecture, performance rules, and the expected result
-- `docs/files/design_guidelines.md` — tokens, layout, and responsive rules
 
 UI state uses Angular signals. Components are standalone and use `OnPush`. Interfaces live only in `core/interfaces`.
+
+## Documentation
+
+As-built descriptions, the 2026-12-03 audit, and the phased improvement plan (documentation only; the plan is not implemented):
+
+- [Architecture (as built)](docs/files/architecture.md)
+- [Design (as built)](docs/files/design.md)
+- [Audit](docs/files/audit.md)
+- [Improvement plan](docs/files/improvement-plan.md)
+- [Architecture guidelines](docs/files/architecture_guidelines.md) (project rules)
+- [Design guidelines](docs/files/design_guidelines.md) (project rules)
+
+Audit screenshots live in [`docs/screenshots`](docs/screenshots).
