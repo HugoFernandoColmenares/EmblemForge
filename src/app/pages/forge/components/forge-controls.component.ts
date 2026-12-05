@@ -20,6 +20,7 @@ import type {
   ForgeTitleCue,
 } from '@core/interfaces/forge.interface';
 import { inputNumber, inputText } from '@core/services/utils/dom-value';
+import { asForgeAnimation, asForgeAspect, asForgeFont, asForgePosition, asForgeTheme } from '@core/services/utils/unions';
 
 function cueTimingError(start: number, end: number, duration: number, label: string): string {
   if (start >= end) return `El inicio del ${label} debe ser menor que el fin.`;
@@ -73,23 +74,23 @@ export class ForgeControlsComponent {
   }
 
   protected themeValue(event: Event): ForgeTheme {
-    return inputText(event) as ForgeTheme;
+    return asForgeTheme(inputText(event), this.project().bgTheme);
   }
 
   protected aspectValue(event: Event): ForgeAspect {
-    return inputText(event) as ForgeAspect;
+    return asForgeAspect(inputText(event), this.project().aspect);
   }
 
   protected animValue(event: Event): ForgeTextAnimation {
-    return inputText(event) as ForgeTextAnimation;
+    return asForgeAnimation(inputText(event), this.project().title.anim);
   }
 
   protected fontValue(event: Event): ForgeFontFamily {
-    return inputText(event) as ForgeFontFamily;
+    return asForgeFont(inputText(event), this.project().title.font);
   }
 
   protected positionValue(event: Event): ForgeTextPosition {
-    return inputText(event) as ForgeTextPosition;
+    return asForgePosition(inputText(event), this.project().textPos);
   }
 
   protected setCueTime(cue: 'title' | 'subtitle', field: 'start' | 'end', event: Event): void {

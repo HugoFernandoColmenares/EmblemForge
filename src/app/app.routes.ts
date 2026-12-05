@@ -22,6 +22,11 @@ export const routes: Routes = [
     title: 'Overlay · EmblemForge',
   },
   {
+    path: 'overlay/output',
+    loadComponent: () => import('@pages/overlay/overlay-output.page').then((module) => module.OverlayOutputPage),
+    title: 'Marcador · EmblemForge',
+  },
+  {
     path: '**',
     loadComponent: () => import('@pages/not-found/not-found.page').then((module) => module.NotFoundPage),
     title: 'No encontrado · EmblemForge',

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { OVERLAY_BACKDROPS, OVERLAY_THEMES } from '@core/data/overlay.data';
 import type { OverlayBackdrop, OverlayPlayer, OverlayState, OverlayStyle, OverlayThemeId } from '@core/interfaces/overlay.interface';
 import { inputNumber, inputText } from '@core/services/utils/dom-value';
+import { asOverlayBackdrop, asOverlayTheme } from '@core/services/utils/unions';
 import { PanelCardComponent } from '@shared/components/panel-card/panel-card.component';
 
 @Component({
@@ -35,11 +36,11 @@ export class OverlayControlsComponent {
   }
 
   protected themeId(event: Event): OverlayThemeId {
-    return inputText(event) as OverlayThemeId;
+    return asOverlayTheme(inputText(event), this.state().theme);
   }
 
   protected backdropId(event: Event): OverlayBackdrop {
-    return inputText(event) as OverlayBackdrop;
+    return asOverlayBackdrop(inputText(event), this.state().backdrop);
   }
 
   protected chooseStyle(style: OverlayStyle): void {

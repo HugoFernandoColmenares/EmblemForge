@@ -35,6 +35,8 @@ El rendimiento manda sobre la simetría estética del árbol de carpetas y sobre
 
 ## Capas
 
+El dominio del cuadro vive en `src/app/features/tournament/domain` y no importa Angular ni el DOM. El JSON en español es un adaptador (`features/tournament/infrastructure`). Los contratos que cruzan estudios siguen en `core`; los tipos de un solo estudio viven junto a su dominio. `core` ya no es el único lugar para interfaces.
+
 ```text
 src/app/
   core/

@@ -2,11 +2,19 @@ import { afterNextRender, ChangeDetectionStrategy, Component, effect, inject, In
 import { DEFAULT_OVERLAY } from '@core/data/overlay.data';
 import type { OverlayState } from '@core/interfaces/overlay.interface';
 import { DownloadService } from '@core/services/download.service';
+import { loadVersioned, saveVersioned } from '@core/services/local-store';
 import { OverlayRenderer } from '@core/services/overlay/overlay-renderer';
 import { errorMessage, slugify } from '@core/services/utils/dom-value';
 import { SidebarComponent } from '@shared/components/sidebar/sidebar.component';
 import { OverlayControlsComponent } from '@pages/overlay/components/overlay-controls.component';
 import { OverlayStageComponent } from '@pages/overlay/components/overlay-stage.component';
+
+const OVERLAY_KEY = 'emblemforge.overlay';
+const OVERLAY_CHANNEL = 'emblemforge-overlay';
+
+function isOverlayState(value: unknown): value is OverlayState {
+  return typeof value === 'object' && value !== null && typeof (value as OverlayState).p1Name === 'string';
+}
 
 @Component({
   selector: 'app-overlay-page',
@@ -26,8 +34,12 @@ export class OverlayPage {
   private readonly stage = viewChild(OverlayStageComponent);
   private readonly fontsReady = signal(false);
 
-  protected readonly state = signal<OverlayState>(DEFAULT_OVERLAY);
+  protected readonly state = signal<OverlayState>(
+    loadVersioned(OVERLAY_KEY, 1, (data) => (isOverlayState(data) ? { ...DEFAULT_OVERLAY, ...data, controlsHidden: false } : null)) ?? DEFAULT_OVERLAY,
+  );
   protected readonly notice = signal('');
+  private persistTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(OVERLAY_CHANNEL);
 
   constructor() {
     afterNextRender(() => {
@@ -38,6 +50,12 @@ export class OverlayPage {
       const canvas = this.stage()?.preview()?.nativeElement;
       if (!canvas) return;
       this.renderer.draw(canvas, this.state());
+    });
+    effect(() => {
+      const current = this.state();
+      this.channel?.postMessage(current);
+      globalThis.clearTimeout(this.persistTimer);
+      this.persistTimer = globalThis.setTimeout(() => saveVersioned(OVERLAY_KEY, 1, current), 200);
     });
   }
 

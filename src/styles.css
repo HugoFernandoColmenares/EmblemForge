@@ -91,6 +91,11 @@ a:hover {
   overflow: hidden;
 }
 
+.app-frame.is-chromeless,
+body:has(.is-chromeless) {
+  background: transparent;
+}
+
 .app-main {
   display: flex;
   flex: 1;

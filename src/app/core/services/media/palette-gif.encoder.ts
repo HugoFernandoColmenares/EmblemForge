@@ -99,6 +99,7 @@ export async function encodePaletteGif(request: PaletteGifRequest): Promise<Blob
   const indexed = new Uint8Array(request.width * request.height);
 
   for (let frame = 0; frame <= request.frameCount; frame++) {
+    if (request.signal?.aborted) throw new DOMException('Exportación cancelada.', 'AbortError');
     const framesPerSecond = 100 / Math.max(1, request.delayCs);
     const time = Math.min(request.durationSec, frame / framesPerSecond);
     request.drawFrame(context, time);

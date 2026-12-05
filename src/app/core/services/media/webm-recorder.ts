@@ -9,7 +9,7 @@ function pickMime(bitsPerSecond: number): { mimeType: string; bitsPerSecond: num
   return { mimeType, bitsPerSecond };
 }
 
-function record(canvas: HTMLCanvasElement, mimeType: string, bitsPerSecond: number, pump: (stop: () => void) => void): Promise<Blob> {
+function record(canvas: HTMLCanvasElement, mimeType: string, bitsPerSecond: number, signal: AbortSignal | undefined, pump: (stop: () => void) => void): Promise<Blob> {
   if (!canvas.captureStream) {
     throw new Error('Este navegador no puede capturar el lienzo.');
   }
@@ -17,13 +17,26 @@ function record(canvas: HTMLCanvasElement, mimeType: string, bitsPerSecond: numb
   const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitsPerSecond });
   const chunks: Blob[] = [];
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (callback: () => void): void => {
+      if (settled) return;
+      settled = true;
+      stream.getTracks().forEach((track) => track.stop());
+      callback();
+    };
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) chunks.push(event.data);
     };
-    recorder.onerror = () => reject(new Error('No se pudo grabar el vídeo.'));
-    recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+    recorder.onerror = () => finish(() => reject(new Error('No se pudo grabar el vídeo.')));
+    recorder.onstop = () => finish(() => resolve(new Blob(chunks, { type: mimeType })));
+    signal?.addEventListener('abort', () => {
+      if (recorder.state !== 'inactive') recorder.stop();
+      finish(() => reject(new DOMException('Exportación cancelada.', 'AbortError')));
+    }, { once: true });
     recorder.start();
-    pump(() => recorder.stop());
+    pump(() => {
+      if (recorder.state !== 'inactive') recorder.stop();
+    });
   });
 }
 
@@ -31,8 +44,9 @@ export function recordSteppedWebm(request: SteppedWebmRequest): Promise<Blob> {
   const { mimeType, bitsPerSecond } = pickMime(request.bitsPerSecond);
   const totalFrames = Math.max(1, Math.ceil(request.durationSec * request.fps));
   let frame = 0;
-  return record(request.canvas, mimeType, bitsPerSecond, (stop) => {
+  return record(request.canvas, mimeType, bitsPerSecond, request.signal, (stop) => {
     const step = (): void => {
+      if (request.signal?.aborted) return;
       if (frame > totalFrames) {
         stop();
         return;
@@ -49,9 +63,10 @@ export function recordSteppedWebm(request: SteppedWebmRequest): Promise<Blob> {
 export function recordRealtimeWebm(request: RealtimeWebmRequest): Promise<Blob> {
   const { mimeType, bitsPerSecond } = pickMime(request.bitsPerSecond);
   const totalMs = request.durationSec * 1000;
-  return record(request.canvas, mimeType, bitsPerSecond, (stop) => {
+  return record(request.canvas, mimeType, bitsPerSecond, request.signal, (stop) => {
     const started = performance.now();
     const step = (now: number): void => {
+      if (request.signal?.aborted) return;
       const elapsed = now - started;
       const time = Math.min(request.durationSec, elapsed / 1000);
       request.draw(time);

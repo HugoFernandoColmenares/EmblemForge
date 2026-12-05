@@ -33,6 +33,14 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ['src/app/features/**/domain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: ['@angular/*', '@core/*', '@pages/*', '@shared/*'],
+      }],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {},

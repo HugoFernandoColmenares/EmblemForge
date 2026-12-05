@@ -1,5 +1,6 @@
 import type { CodexSegment, CodexTimeline } from '@core/interfaces/codex.interface';
 import type { Tournament } from '@core/interfaces/tournament.interface';
+import { BYE_LABEL } from '@core/data/tournament.data';
 import { resolveMatchWinnerName } from '@core/services/tournament/tournament.engine';
 
 const INTRO = 1.6;
@@ -19,6 +20,7 @@ export function buildTimeline(tournament: Tournament): CodexTimeline {
   push({ type: 'intro', label: 'Tabla Inicial' }, INTRO);
   tournament.rondas.forEach((round, roundIdx) => {
     round.combates.forEach((match, matchIdx) => {
+      if (match.izquierda === BYE_LABEL || match.derecha === BYE_LABEL) return;
       const shared = {
         roundIdx,
         matchIdx,

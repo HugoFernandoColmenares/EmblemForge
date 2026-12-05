@@ -7,6 +7,7 @@ export interface SteppedWebmRequest {
   readonly bitsPerSecond: number;
   readonly draw: (timeSec: number) => void;
   readonly onProgress?: (ratio: number) => void;
+  readonly signal?: AbortSignal;
 }
 
 export interface RealtimeWebmRequest {
@@ -16,6 +17,7 @@ export interface RealtimeWebmRequest {
   readonly bitsPerSecond: number;
   readonly draw: (timeSec: number) => void;
   readonly onProgress?: (ratio: number) => void;
+  readonly signal?: AbortSignal;
 }
 
 export interface MedianGifRequest {
@@ -24,6 +26,7 @@ export interface MedianGifRequest {
   readonly delayCs: number;
   readonly frames: readonly Uint8ClampedArray[];
   readonly onProgress?: (ratio: number) => void;
+  readonly signal?: AbortSignal;
 }
 
 export interface PaletteGifRequest {
@@ -34,4 +37,5 @@ export interface PaletteGifRequest {
   readonly frameCount: number;
   readonly durationSec: number;
   readonly onProgress?: (ratio: number) => void;
+  readonly signal?: AbortSignal;
 }

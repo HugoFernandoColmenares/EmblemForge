@@ -3,6 +3,7 @@ import { FORGE_ASPECT_METRICS } from '@core/data/forge.data';
 import type { ForgeAnimationTarget, ForgeEmblemResources } from '@core/interfaces/forge-rig.interface';
 import type { ForgePlaybackSnapshot, ForgeProject } from '@core/interfaces/forge.interface';
 import { encodeMedianGif } from '@core/services/media/median-gif.encoder';
+import { PlaybackClock } from '@core/services/media/playback-clock';
 import { recordSteppedWebm } from '@core/services/media/webm-recorder';
 import { updateForgeFrame } from '@core/services/forge/forge-animation';
 import { drawForgeComposite } from '@core/services/forge/forge-composite';
@@ -32,15 +33,14 @@ export class ForgeScene {
   private image: HTMLImageElement | null = null;
   private resources: ForgeEmblemResources | null = null;
   private time = 0;
-  private playing: boolean;
   private exporting = false;
   private disposed = false;
-  private raf = 0;
-  private lastFrame = 0;
   private lastPublish = 0;
   private rebuildTimer = 0;
   private exportMessage = '';
   private exportProgress = 0;
+  private exportAbort: AbortController | null = null;
+  private readonly clock: PlaybackClock;
 
   constructor(
     preview: HTMLCanvasElement,
@@ -52,7 +52,7 @@ export class ForgeScene {
     if (!context) throw new Error('Canvas 2D no disponible.');
     this.ctx = context;
     this.project = project;
-    this.playing = !reducedMotion;
+    this.clock = new PlaybackClock(reducedMotion, (delta) => this.advance(delta));
     this.glCanvas = document.createElement('canvas');
     this.renderer = new THREE.WebGLRenderer({ canvas: this.glCanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(1);
@@ -103,8 +103,8 @@ export class ForgeScene {
     void document.fonts.ready.then(() => {
       if (!this.disposed && !this.exporting) this.render(this.time);
     });
-    this.lastFrame = performance.now();
-    this.raf = requestAnimationFrame((now) => this.loop(now));
+    this.lastPublish = performance.now();
+    if (this.clock.playing) this.clock.start();
   }
 
   setProject(project: ForgeProject): void {
@@ -114,7 +114,7 @@ export class ForgeScene {
     if (this.time > project.duration) this.time = project.duration;
     if (aspectChanged) this.applyAspect();
     if (materialChanged) this.scheduleRebuild();
-    if (!this.playing && !this.exporting) this.render(this.time);
+    if (!this.clock.playing && !this.exporting) this.render(this.time);
     this.publish(true);
   }
 
@@ -138,64 +138,71 @@ export class ForgeScene {
     if (this.disposed) return;
     this.rebuild();
     this.time = 0;
-    if (play) this.playing = true;
+    if (play) {
+      this.clock.playing = true;
+      this.clock.start();
+    }
     this.render(0);
     this.publish(true);
   }
 
   toggle(): void {
     if (this.exporting) return;
-    this.playing = !this.playing;
+    this.clock.playing = !this.clock.playing;
+    if (this.clock.playing) this.clock.start();
+    else this.clock.stop();
     this.publish(true);
   }
 
   restart(): void {
     if (this.exporting) return;
     this.time = 0;
-    this.playing = true;
+    this.clock.playing = true;
+    this.clock.start();
     this.render(0);
     this.publish(true);
   }
 
   seekRatio(ratio: number): void {
     if (this.exporting) return;
-    this.playing = false;
+    this.clock.playing = false;
+    this.clock.stop();
     this.time = Math.max(0, Math.min(1, ratio)) * this.project.duration;
     this.render(this.time);
     this.publish(true);
   }
 
   async exportVideo(): Promise<Blob> {
-    this.exporting = true;
-    try {
-      return await recordSteppedWebm({
-        canvas: this.ctx.canvas,
-        durationSec: this.project.duration,
-        fps: 30,
-        bitsPerSecond: 6_000_000,
-        draw: (time) => this.render(time),
-        onProgress: (ratio) => this.report(ratio, 'Exportando vídeo…'),
-      });
-    } finally {
-      this.finishExport();
-    }
+    return this.runExport(() => recordSteppedWebm({
+      canvas: this.ctx.canvas,
+      durationSec: this.project.duration,
+      fps: 30,
+      bitsPerSecond: 6_000_000,
+      signal: this.exportAbort?.signal,
+      draw: (time) => this.render(time),
+      onProgress: (ratio) => this.report(ratio, 'Exportando vídeo…'),
+    }));
   }
 
   async exportGif(): Promise<Blob> {
-    this.exporting = true;
+    const fps = 15;
+    const total = Math.max(10, Math.round(this.project.duration * fps));
+    if (total > 600) {
+      throw new Error('El GIF superaría 600 fotogramas. Acorta la duración.');
+    }
     const scale = Math.min(1, 560 / this.ctx.canvas.width);
     const width = Math.round(this.ctx.canvas.width * scale);
     const height = Math.round(this.ctx.canvas.height * scale);
-    const fps = 15;
-    const total = Math.max(10, Math.round(this.project.duration * fps));
     const gifCanvas = document.createElement('canvas');
     gifCanvas.width = width;
     gifCanvas.height = height;
     const gifCtx = gifCanvas.getContext('2d', { willReadFrequently: true });
     if (!gifCtx) throw new Error('No se pudo preparar el GIF.');
+    this.beginExport();
     const frames: Uint8ClampedArray[] = [];
     try {
       for (let frame = 0; frame < total; frame++) {
+        if (this.exportAbort?.signal.aborted) throw new DOMException('Exportación cancelada.', 'AbortError');
         this.render((frame / total) * this.project.duration);
         gifCtx.drawImage(this.ctx.canvas, 0, 0, width, height);
         frames.push(new Uint8ClampedArray(gifCtx.getImageData(0, 0, width, height).data));
@@ -207,6 +214,7 @@ export class ForgeScene {
         height,
         delayCs: Math.round(100 / fps),
         frames,
+        signal: this.exportAbort?.signal,
         onProgress: (ratio) => this.report(0.4 + ratio * 0.6, 'Comprimiendo GIF…'),
       });
     } finally {
@@ -216,7 +224,8 @@ export class ForgeScene {
 
   dispose(): void {
     this.disposed = true;
-    cancelAnimationFrame(this.raf);
+    this.exportAbort?.abort();
+    this.clock.stop();
     window.clearTimeout(this.rebuildTimer);
     disposeEmblem(this.resources);
     this.particles.dispose();
@@ -241,7 +250,7 @@ export class ForgeScene {
       this.resources,
     );
     this.target.emblemHeight = this.resources.height;
-    if (!this.playing) this.render(this.time);
+    if (!this.clock.playing) this.render(this.time);
   }
 
   private applyAspect(): void {
@@ -261,20 +270,44 @@ export class ForgeScene {
     });
   }
 
-  private loop(now: number): void {
-    if (this.disposed) return;
-    this.raf = requestAnimationFrame((frame) => this.loop(frame));
-    const delta = Math.min(0.05, (now - this.lastFrame) / 1000);
-    this.lastFrame = now;
-    if (this.exporting) return;
-    if (!this.playing) return;
+  private advance(delta: number): void {
+    if (this.disposed || this.exporting) return;
     this.time += delta;
     if (this.time > this.project.duration) this.time = 0;
     this.render(this.time);
+    const now = performance.now();
     if (now - this.lastPublish > 32) {
       this.lastPublish = now;
       this.publish(false);
     }
+  }
+
+  private beginExport(): void {
+    this.exportAbort?.abort();
+    this.exportAbort = new AbortController();
+    this.exporting = true;
+    this.clock.stop();
+  }
+
+  private async runExport(produce: () => Promise<Blob>): Promise<Blob> {
+    this.beginExport();
+    try {
+      return await produce();
+    } finally {
+      this.finishExport();
+    }
+  }
+
+  private finishExport(): void {
+    this.exporting = false;
+    this.exportMessage = '';
+    this.exportProgress = 0;
+    this.exportAbort = null;
+    if (!this.disposed) {
+      this.render(this.time);
+      if (this.clock.playing) this.clock.start();
+    }
+    this.publish(true);
   }
 
   private report(ratio: number, message: string): void {
@@ -283,20 +316,12 @@ export class ForgeScene {
     this.publish(true);
   }
 
-  private finishExport(): void {
-    this.exporting = false;
-    this.exportMessage = '';
-    this.exportProgress = 0;
-    this.render(this.time);
-    this.publish(true);
-  }
-
   private publish(force: boolean): void {
     if (!force && this.exporting) return;
     this.onPlayback({
       time: this.time,
       duration: this.project.duration,
-      playing: this.playing,
+      playing: this.clock.playing,
       exporting: this.exporting,
       progress: this.exportProgress,
       message: this.exportMessage,

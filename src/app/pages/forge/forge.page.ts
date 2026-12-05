@@ -5,9 +5,13 @@ import type { ForgePlaybackSnapshot, ForgeProject } from '@core/interfaces/forge
 import { DownloadService } from '@core/services/download.service';
 import { ForgeScene } from '@core/services/forge/forge-scene';
 import { errorMessage, prefersReducedMotion } from '@core/services/utils/dom-value';
+import { isForgeProject } from '@core/services/utils/unions';
+import { loadVersioned, saveVersioned } from '@core/services/local-store';
 import { SidebarComponent } from '@shared/components/sidebar/sidebar.component';
 import { ForgeControlsComponent } from '@pages/forge/components/forge-controls.component';
 import { ForgeStageComponent } from '@pages/forge/components/forge-stage.component';
+
+const FORGE_KEY = 'emblemforge.forge';
 
 @Component({
   selector: 'app-forge-page',
@@ -23,8 +27,11 @@ export class ForgePage {
   private scene: ForgeScene | null = null;
   private booted = false;
   private lastTemplate = DEFAULT_FORGE.template;
+  private persistTimer: ReturnType<typeof setTimeout> | undefined;
 
-  protected readonly project = signal<ForgeProject>(DEFAULT_FORGE);
+  protected readonly project = signal<ForgeProject>(
+    loadVersioned(FORGE_KEY, 1, (data) => (isForgeProject(data) ? data : null)) ?? DEFAULT_FORGE,
+  );
   protected readonly playback = signal<ForgePlaybackSnapshot>({ ...IDLE_FORGE_PLAYBACK });
   protected readonly ready = signal(false);
 
@@ -33,6 +40,8 @@ export class ForgePage {
     afterNextRender(() => this.boot());
     effect(() => {
       const project = this.project();
+      globalThis.clearTimeout(this.persistTimer);
+      this.persistTimer = globalThis.setTimeout(() => saveVersioned(FORGE_KEY, 1, project), 250);
       if (!this.scene) return;
       const templateChanged = this.booted && project.template !== this.lastTemplate;
       this.lastTemplate = project.template;
@@ -99,6 +108,7 @@ export class ForgePage {
       const blob = await produce();
       if (blob) this.downloads.save(blob, `emblema-3d-${this.project().template}.${kind}`);
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
       this.playback.update((snapshot) => ({
         ...snapshot,
         exporting: false,

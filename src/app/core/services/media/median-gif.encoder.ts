@@ -175,6 +175,7 @@ export async function encodeMedianGif(request: MedianGifRequest): Promise<Blob> 
 
   const indices = new Uint8Array(request.width * request.height);
   for (let frameIndex = 0; frameIndex < request.frames.length; frameIndex++) {
+    if (request.signal?.aborted) throw new DOMException('Exportación cancelada.', 'AbortError');
     const rgba = request.frames[frameIndex] ?? new Uint8ClampedArray();
     for (let y = 0; y < request.height; y++) {
       const bayerRow = (y & 3) * 4;

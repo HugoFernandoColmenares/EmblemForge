@@ -1,7 +1,11 @@
-<div class="app-frame">
-  <app-header />
+<div class="app-frame" [class.is-chromeless]="chromeless()">
+  @if (!chromeless()) {
+    <app-header />
+  }
   <main class="app-main" id="contenido" tabindex="-1">
     <router-outlet />
   </main>
-  <app-footer />
+  @if (!chromeless()) {
+    <app-footer />
+  }
 </div>

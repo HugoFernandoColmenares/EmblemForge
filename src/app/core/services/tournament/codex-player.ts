@@ -14,6 +14,7 @@ export class CodexPlayer {
   private label = 'Vista previa';
   private raf = 0;
   private lastTick = 0;
+  private exportAbort: AbortController | null = null;
   private readonly context: CanvasRenderingContext2D;
 
   constructor(
@@ -72,6 +73,7 @@ export class CodexPlayer {
     if (!this.tournament) throw new Error('No hay un cuadro para exportar.');
     this.restart();
     this.exporting = true;
+    this.exportAbort = new AbortController();
     this.publish('Grabando pergamino…');
     try {
       return await recordRealtimeWebm({
@@ -79,6 +81,7 @@ export class CodexPlayer {
         durationSec: this.timeline.totalDuration,
         fps: 30,
         bitsPerSecond: 4_500_000,
+        signal: this.exportAbort.signal,
         draw: (time) => {
           this.time = time;
           this.draw();
@@ -95,11 +98,16 @@ export class CodexPlayer {
     if (!this.tournament) throw new Error('No hay un cuadro para exportar.');
     const tournament = this.tournament;
     const timeline = this.timeline;
-    this.restart();
-    this.exporting = true;
+    const fps = 14;
+    const frameCount = Math.ceil(timeline.totalDuration * fps);
+    if (frameCount > 900) {
+      throw new Error(`El GIF tendría ${frameCount} fotogramas. Baja la resolución antes de exportar.`);
+    }
     const width = Math.round(this.canvas.width * scale);
     const height = Math.round(this.canvas.height * scale);
-    const fps = 14;
+    this.restart();
+    this.exporting = true;
+    this.exportAbort = new AbortController();
     this.publish('Compilando el GIF…');
     try {
       return await encodePaletteGif({
@@ -107,7 +115,8 @@ export class CodexPlayer {
         height,
         delayCs: Math.round(100 / fps),
         durationSec: timeline.totalDuration,
-        frameCount: Math.ceil(timeline.totalDuration * fps),
+        frameCount,
+        signal: this.exportAbort.signal,
         drawFrame: (ctx, time) => renderFrameAtTime(ctx, width, height, tournament, timeline, time),
         onProgress: (ratio) => this.publish('Compilando el GIF…', ratio),
       });
@@ -119,6 +128,7 @@ export class CodexPlayer {
   }
 
   dispose(): void {
+    this.exportAbort?.abort();
     cancelAnimationFrame(this.raf);
   }
 

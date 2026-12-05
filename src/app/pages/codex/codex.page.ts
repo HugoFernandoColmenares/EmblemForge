@@ -1,5 +1,5 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
-import { DEFAULT_PARTICIPANTS, DEFAULT_TOURNAMENT_TITLE } from '@core/data/tournament.data';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, viewChild } from '@angular/core';
+import { BYE_LABEL, DEFAULT_PARTICIPANTS, DEFAULT_TOURNAMENT_TITLE, PENDING_LABEL } from '@core/data/tournament.data';
 import type { CodexGifScale, CodexPlaybackSnapshot } from '@core/interfaces/codex.interface';
 import type { StatusMessage } from '@core/interfaces/feedback.interface';
 import type { Tournament, WinnerPick } from '@core/interfaces/tournament.interface';
@@ -14,11 +14,26 @@ import {
 } from '@core/services/tournament/tournament.engine';
 import { errorMessage } from '@core/services/utils/dom-value';
 import { describeJsonError } from '@core/services/utils/json-error';
+import { loadVersioned, saveVersioned } from '@core/services/local-store';
 import { SidebarComponent } from '@shared/components/sidebar/sidebar.component';
 import { CodexControlsComponent } from '@pages/codex/components/codex-controls.component';
 import { CodexStageComponent } from '@pages/codex/components/codex-stage.component';
 
-const initial = buildFromText(DEFAULT_PARTICIPANTS, DEFAULT_TOURNAMENT_TITLE, DEFAULT_BRACKET_SEED);
+const CODEX_KEY = 'emblemforge.codex';
+const seeded = buildFromText(DEFAULT_PARTICIPANTS, DEFAULT_TOURNAMENT_TITLE, DEFAULT_BRACKET_SEED);
+const restored = loadVersioned(CODEX_KEY, 1, (data) => {
+  try {
+    return validateTournamentJson(data);
+  } catch {
+    return null;
+  }
+});
+const initial = restored ?? seeded;
+
+function rosterFrom(tournament: Tournament): string {
+  const names = tournament.rondas[0]?.combates.flatMap((match) => [match.izquierda, match.derecha]) ?? [];
+  return names.filter((name) => name !== BYE_LABEL && name !== PENDING_LABEL).join('\n');
+}
 
 @Component({
   selector: 'app-codex-page',
@@ -32,9 +47,10 @@ export class CodexPage {
   private readonly downloads = inject(DownloadService);
   private readonly stage = viewChild(CodexStageComponent);
   private player: CodexPlayer | null = null;
+  private persistTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly title = signal(initial.titulo);
-  protected readonly participants = signal(DEFAULT_PARTICIPANTS);
+  protected readonly participants = signal(restored ? rosterFrom(restored) : DEFAULT_PARTICIPANTS);
   protected readonly tournament = signal<Tournament>(initial);
   protected readonly jsonText = signal(JSON.stringify(initial, null, 2));
   protected readonly status = signal<StatusMessage>({ text: 'Cuadro listo en el pergamino.', error: false, source: 'general' });
@@ -52,6 +68,11 @@ export class CodexPage {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.player?.dispose());
     afterNextRender(() => this.boot());
+    effect(() => {
+      const tournament = this.tournament();
+      globalThis.clearTimeout(this.persistTimer);
+      this.persistTimer = globalThis.setTimeout(() => saveVersioned(CODEX_KEY, 1, tournament), 250);
+    });
   }
 
   protected generate(): void {
@@ -143,6 +164,7 @@ export class CodexPage {
       const blob = await produce();
       if (blob) this.downloads.save(blob, filename);
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
       this.status.set({ text: errorMessage(error, 'No se pudo exportar.'), error: true, source: 'general' });
     }
   }
