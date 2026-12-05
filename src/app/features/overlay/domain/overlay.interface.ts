@@ -35,6 +35,10 @@ export interface OverlayViewPrefs {
   readonly barEnd: string;
   readonly controlsHidden: boolean;
   readonly doubles: boolean;
+  readonly timerBudgetMs: number;
+  readonly timerRemainingMs: number;
+  readonly timerRunning: boolean;
+  readonly timerStartedAt: number | null;
 }
 
 export interface OverlayState extends Scoreboard, OverlayViewPrefs {}

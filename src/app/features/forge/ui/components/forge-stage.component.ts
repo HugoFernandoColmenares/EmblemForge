@@ -3,6 +3,7 @@ import { StatusMessageComponent } from '@shared/ui/status-message/status-message
 import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
 import { FORGE_TEMPLATES } from '@features/forge/domain/forge.data';
 import type { ForgePlaybackSnapshot, ForgeProject, TrackSpan } from '@features/forge/domain/forge.interface';
+import { studioCopy } from '@core/i18n/copy';
 import { clamp } from '@shared/util/easing';
 import { inputNumber } from '@shared/util/dom-value';
 
@@ -15,6 +16,7 @@ import { inputNumber } from '@shared/util/dom-value';
   host: { class: 'stage' },
 })
 export class ForgeStageComponent {
+  protected readonly folio = studioCopy().forge;
   readonly project = input.required<ForgeProject>();
   readonly playback = input.required<ForgePlaybackSnapshot>();
   readonly ready = input(false);

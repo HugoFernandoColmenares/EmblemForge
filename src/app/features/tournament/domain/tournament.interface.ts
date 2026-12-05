@@ -1,4 +1,5 @@
 export type WinnerSide = 'izquierda' | 'derecha';
+export type CuadroFormato = 'eliminacion' | 'doble' | 'grupos';
 
 export interface TournamentMatch {
   id?: string;
@@ -16,6 +17,7 @@ export interface TournamentRound {
 
 export interface Tournament {
   titulo: string;
+  formato?: CuadroFormato;
   rondas: TournamentRound[];
 }
 

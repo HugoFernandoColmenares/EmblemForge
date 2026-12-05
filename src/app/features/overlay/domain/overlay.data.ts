@@ -59,4 +59,8 @@ export const DEFAULT_OVERLAY: OverlayState = {
   pointsToWin: 5,
   controlsHidden: false,
   doubles: false,
+  timerBudgetMs: 180_000,
+  timerRemainingMs: 180_000,
+  timerRunning: false,
+  timerStartedAt: null,
 };

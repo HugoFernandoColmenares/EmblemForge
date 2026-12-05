@@ -1,7 +1,11 @@
 <header class="topbar" [class.is-nav-open]="navOpen()">
   <a class="skip-link" href="#contenido" (click)="skipContent($event)">Saltar al contenido</a>
   <a class="brand" routerLink="/">Emblem<span>Forge</span></a>
-  <button type="button" class="btn btn-secondary nav-toggle" [attr.aria-expanded]="navOpen()" (click)="navOpen.set(!navOpen())">Estudios</button>
+    <button type="button" class="btn btn-secondary nav-toggle" [attr.aria-expanded]="navOpen()" (click)="navOpen.set(!navOpen())">Estudios</button>
+    <div class="row" role="group" aria-label="Idioma">
+      <button type="button" class="btn btn-ghost" [attr.aria-pressed]="locale === 'es'" (click)="chooseLocale('es')">ES</button>
+      <button type="button" class="btn btn-ghost" [attr.aria-pressed]="locale === 'en'" (click)="chooseLocale('en')">EN</button>
+    </div>
   <nav class="nav" aria-label="Estudios">
     @for (link of links; track link.path) {
       <a

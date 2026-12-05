@@ -1,0 +1,16 @@
+export const EN_TRANSLATIONS: Record<string, string> = {
+  'nav.home': 'Home',
+  'nav.forge': 'The Forge',
+  'nav.codex': 'The Codex',
+  'nav.overlay': 'The Scoreboard',
+  'home.title': 'Build the emblem, the bracket, and the scoreboard for the tournament.',
+  'home.lede': 'One desk for the event’s identity: the animated shield, the bracket parchment, and the score that goes on stream. It all stays in this browser.',
+  'home.kit': 'Event kit',
+  'home.save': 'Save kit',
+  'studio.forge': 'The Forge',
+  'studio.codex': 'The Codex',
+  'studio.overlay': 'The Scoreboard',
+  'studio.forgeSummary': 'Build the tournament emblem: extrude it, animate it, and seal it as WebM or GIF.',
+  'studio.codexSummary': 'Write the bracket, mark the winners, and let the parchment tell the tournament.',
+  'studio.overlaySummary': 'Keep the bout score and seal a transparent PNG for OBS.',
+};

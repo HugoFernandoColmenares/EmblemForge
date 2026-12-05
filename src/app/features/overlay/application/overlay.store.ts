@@ -2,6 +2,7 @@ import { Injectable, computed, effect, signal } from '@angular/core';
 import { DEFAULT_OVERLAY, OVERLAY_THEMES } from '@features/overlay/domain/overlay.data';
 import type { OverlayPlayer, OverlayState, OverlayStyle, OverlayThemeId, Scoreboard } from '@features/overlay/domain/overlay.interface';
 import { isOverlayState } from '@features/overlay/domain/guards';
+import { timerRemaining } from '@features/overlay/domain/timer';
 import { loadVersioned, saveVersioned } from '@core/services/local-store';
 
 const OVERLAY_KEY = 'emblemforge.overlay';
@@ -11,7 +12,9 @@ const NAME_LIMIT = 32;
 @Injectable()
 export class OverlayStore {
   readonly state = signal<OverlayState>(
-    loadVersioned(OVERLAY_KEY, 1, (data) => (isOverlayState(data) ? { ...DEFAULT_OVERLAY, ...data, controlsHidden: false } : null)) ?? DEFAULT_OVERLAY,
+    loadVersioned(OVERLAY_KEY, 1, (data) => (isOverlayState(data)
+      ? { ...DEFAULT_OVERLAY, ...data, controlsHidden: false, timerRunning: false, timerStartedAt: null }
+      : null)) ?? DEFAULT_OVERLAY,
   );
   readonly scoreboard = computed<Scoreboard>(() => {
     const current = this.state();
@@ -107,5 +110,24 @@ export class OverlayStore {
 
   showControls(): void {
     this.patch({ controlsHidden: false });
+  }
+
+  toggleTimer(now = Date.now()): void {
+    const current = this.state();
+    if (current.timerRunning) {
+      this.patch({ timerRunning: false, timerStartedAt: null, timerRemainingMs: timerRemaining(current, now) });
+      return;
+    }
+    const remaining = current.timerRemainingMs > 0 ? current.timerRemainingMs : current.timerBudgetMs;
+    this.patch({ timerRemainingMs: remaining, timerRunning: true, timerStartedAt: now });
+  }
+
+  resetTimer(minutes?: number): void {
+    const budget = minutes == null ? this.state().timerBudgetMs : Math.min(30, Math.max(1, minutes)) * 60_000;
+    this.patch({ timerBudgetMs: budget, timerRemainingMs: budget, timerRunning: false, timerStartedAt: null });
+  }
+
+  haltTimer(): void {
+    this.patch({ timerRunning: false, timerStartedAt: null, timerRemainingMs: 0 });
   }
 }

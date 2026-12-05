@@ -142,6 +142,24 @@ export function drawManuscriptPoint(ctx: CanvasRenderingContext2D, cx: number, c
 
 let noiseCanvas: HTMLCanvasElement | null = null;
 
+export function drawClock(ctx: CanvasRenderingContext2D, label: string, x: number, y: number, ink: string, plate: string): void {
+  ctx.save();
+  ctx.font = '700 28px "EB Garamond", Georgia, serif';
+  const width = Math.max(92, ctx.measureText(label).width + 28);
+  ctx.fillStyle = plate;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x - width / 2, y - 18, width, 36, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = ink;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x, y + 1);
+  ctx.restore();
+}
+
 export function parchmentNoise(ctx: CanvasRenderingContext2D): CanvasPattern | null {
   if (!noiseCanvas) {
     noiseCanvas = document.createElement('canvas');

@@ -8,6 +8,7 @@ import { renderFrameAtTime } from '@features/tournament/infrastructure/codex-sce
 import { prefersReducedMotion } from '@shared/util/dom-value';
 import { ExportController } from '@shared/media/export-controller';
 import { loadCanvasFonts } from '@shared/media/studio-fonts';
+import { loadEventKit } from '@core/event/event-kit';
 import { DownloadService } from '@core/services/download.service';
 import { FolioSwitchComponent } from '@shared/ui/folio-switch/folio-switch.component';
 import { SidebarComponent } from '@shared/ui/sidebar/sidebar.component';
@@ -29,6 +30,7 @@ export class CodexPage {
   private readonly renderFrame = inject(PARCHMENT_RENDERER);
   private readonly stage = viewChild(CodexStageComponent);
   protected readonly store = inject(CodexStore);
+  protected readonly formato = this.store.formato;
   protected readonly title = this.store.title;
   protected readonly participants = this.store.participants;
   protected readonly tournament = this.store.tournament;
@@ -50,6 +52,15 @@ export class CodexPage {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.player?.dispose());
     afterNextRender(() => this.boot());
+  }
+
+  protected applyKit(): void {
+    const kit = loadEventKit();
+    if (!kit.title) {
+      this.store.failExport(new Error('El kit del evento todavía no tiene nombre.'));
+      return;
+    }
+    this.player?.setTournament(this.store.applyEventTitle(kit.title));
   }
 
   protected generate(): void {

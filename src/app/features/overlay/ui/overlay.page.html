@@ -3,7 +3,9 @@
   <app-overlay-controls
     [state]="state()"
     [notice]="notice()"
+    [now]="now()"
     (exportPng)="exportPng()"
+    (useKit)="applyKit()"
     (hidePanel)="hidePanel()"
   />
 </app-sidebar>

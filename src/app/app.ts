@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, REQUEST, computed, effect, inject } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DOCUMENT, REQUEST, computed, effect, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { watchVitals } from '@core/vitals';
 import { FooterComponent } from '@shared/ui/footer/footer.component';
 import { HeaderComponent } from '@shared/ui/header/header.component';
 
@@ -34,6 +35,7 @@ export class App {
   });
 
   constructor() {
+    afterNextRender(() => watchVitals());
     effect(() => {
       const path = this.url().split('?')[0] || '/';
       let route = this.router.routerState.root;

@@ -1,10 +1,39 @@
 <section class="hero">
-  <h1>Arma el emblema, el cuadro y el marcador del torneo.</h1>
-  <p class="lede">
-    Un mismo escritorio para la identidad del evento: el escudo animado, el pergamino del cuadro
-    y el tanteo que sale al directo. Todo se queda en este navegador.
-  </p>
+  <h1>{{ copy.title }}</h1>
+  <p class="lede">{{ copy.lede }}</p>
 </section>
+<form class="panel stack" (submit)="$event.preventDefault(); save()">
+  <h2 class="panel-title">{{ copy.kit }}</h2>
+  <label class="stack-xs">
+    <span class="hint">Nombre del evento</span>
+    <input class="control" type="text" [value]="kit().title" (input)="patch({ title: text($event) })" />
+  </label>
+  <div class="grid-2">
+    <label class="stack-xs">
+      <span class="hint">Gules</span>
+      <input class="control" type="color" [value]="kit().gules" (input)="patch({ gules: text($event) })" />
+      <span class="swatch-readout">{{ kit().gules }}</span>
+    </label>
+    <label class="stack-xs">
+      <span class="hint">Oro</span>
+      <input class="control" type="color" [value]="kit().or" (input)="patch({ or: text($event) })" />
+      <span class="swatch-readout">{{ kit().or }}</span>
+    </label>
+  </div>
+  <div class="row">
+    <label class="btn btn-secondary">
+      Emblema PNG
+      <input class="sr-only" type="file" accept="image/png,image/webp" (change)="emblem($event)" />
+    </label>
+    @if (kit().emblemName) {
+      <button type="button" class="btn btn-ghost" (click)="clearEmblem()">Quitar {{ kit().emblemName }}</button>
+    }
+    <button type="submit" class="btn btn-primary">{{ copy.save }}</button>
+  </div>
+  @if (notice()) {
+    <p class="hint" role="status">{{ notice() }}</p>
+  }
+</form>
 <div class="studio-grid">
   @for (studio of studios; track studio.path) {
     <app-studio-card [studio]="studio" />

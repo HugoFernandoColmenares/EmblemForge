@@ -1,7 +1,8 @@
 import { Injectable, effect, signal } from '@angular/core';
 import { BYE_LABEL, DEFAULT_PARTICIPANTS, DEFAULT_TOURNAMENT_TITLE, PENDING_LABEL } from '@features/tournament/domain/tournament.data';
 import type { StatusMessage } from '@shared/ui/status-message.interface';
-import type { Tournament, WinnerPick } from '@features/tournament/domain/tournament.interface';
+import { rosterFromTable } from '@features/tournament/domain/roster';
+import type { CuadroFormato, Tournament, WinnerPick } from '@features/tournament/domain/tournament.interface';
 import {
   assignWinner,
   buildFromText,
@@ -33,6 +34,7 @@ function rosterFrom(tournament: Tournament): string {
 @Injectable()
 export class CodexStore {
   readonly title = signal(initial.titulo.slice(0, TITLE_LIMIT));
+  readonly formato = signal<CuadroFormato>(initial.formato ?? 'eliminacion');
   readonly participants = signal(restored ? rosterFrom(restored) : DEFAULT_PARTICIPANTS);
   readonly tournament = signal<Tournament>(initial);
   readonly jsonText = signal(JSON.stringify(initial, null, 2));
@@ -54,13 +56,33 @@ export class CodexStore {
     this.participants.set(value);
   }
 
+  setFormato(formato: CuadroFormato): void {
+    this.formato.set(formato);
+  }
+
+  importRoster(raw: string): void {
+    const names = rosterFromTable(raw);
+    if (!names) {
+      this.fail(new Error('La lista no trae ningún nombre.'), 'generate');
+      return;
+    }
+    this.participants.set(names);
+    this.status.set({ text: 'Lista importada. Genera el cuadro cuando esté completa.', error: false, source: 'generate' });
+  }
+
+  applyEventTitle(title: string): Tournament {
+    const next = { ...this.tournament(), titulo: title.slice(0, TITLE_LIMIT) };
+    this.title.set(next.titulo);
+    return this.replace(next, 'El pergamino usa el nombre del evento.');
+  }
+
   setJson(value: string): void {
     this.jsonText.set(value);
   }
 
   generate(): Tournament {
     try {
-      return this.replace(buildFromText(this.participants(), this.title()), 'Cuadro generado en el pergamino.');
+      return this.replace(buildFromText(this.participants(), this.title(), undefined, this.formato()), 'Cuadro generado en el pergamino.');
     } catch (error) {
       this.fail(error, 'generate');
       throw error;

@@ -2,12 +2,16 @@
 <app-sidebar [locked]="playback().exporting">
   <app-codex-controls
     [title]="title()"
+    [formato]="formato()"
     [participants]="participants()"
     [tournament]="tournament()"
     [jsonText]="jsonText()"
     [status]="status()"
     (titleChange)="store.setTitle($event)"
+    (formatoChange)="store.setFormato($event)"
     (participantsChange)="store.setParticipants($event)"
+    (importRoster)="store.importRoster($event)"
+    (useKit)="applyKit()"
     (jsonChange)="store.setJson($event)"
     (generate)="generate()"
     (randomize)="randomize()"

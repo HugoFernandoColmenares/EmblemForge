@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import type { CodexGifScale, CodexPlaybackSnapshot } from '@features/tournament/domain/codex.interface';
+import { studioCopy } from '@core/i18n/copy';
 import { inputNumber, inputText } from '@shared/util/dom-value';
 
 @Component({
@@ -13,6 +14,7 @@ import { inputNumber, inputText } from '@shared/util/dom-value';
   host: { class: 'stage' },
 })
 export class CodexStageComponent {
+  protected readonly folio = studioCopy().codex;
   readonly playback = input.required<CodexPlaybackSnapshot>();
   readonly ready = input(false);
   readonly togglePlay = output<void>();

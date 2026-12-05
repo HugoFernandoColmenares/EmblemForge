@@ -42,6 +42,7 @@ export class ForgeControlsComponent {
   readonly project = input.required<ForgeProject>();
   readonly fileSelected = output<File>();
   readonly exampleRequested = output<void>();
+  readonly useKit = output<void>();
 
   protected readonly dragging = signal(false);
   protected readonly titleTimingError = signal('');

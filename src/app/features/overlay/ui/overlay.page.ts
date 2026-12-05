@@ -1,4 +1,6 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, effect, inject, Injector, signal, viewChild } from '@angular/core';
+import { loadEventKit } from '@core/event/event-kit';
+import { timerRemaining } from '@features/overlay/domain/timer';
 import { OverlayStore } from '@features/overlay/application/overlay.store';
 import { OverlayRenderer } from '@features/overlay/infrastructure/overlay-renderer';
 import { errorMessage, slugify } from '@shared/util/dom-value';
@@ -31,17 +33,34 @@ export class OverlayPage {
   protected readonly store = inject(OverlayStore);
   protected readonly state = this.store.state;
   protected readonly notice = this.store.notice;
+  protected readonly now = signal(Date.now());
 
   constructor() {
     afterNextRender(() => {
       void loadCanvasFonts().then(() => this.fontsReady.set(true));
     });
+    effect((onCleanup) => {
+      if (!this.state().timerRunning) return;
+      const id = globalThis.setInterval(() => this.now.set(Date.now()), 250);
+      onCleanup(() => globalThis.clearInterval(id));
+    });
     effect(() => {
       this.fontsReady();
       const canvas = this.stage()?.preview()?.nativeElement;
+      const current = this.state();
+      if (current.timerRunning && timerRemaining(current, this.now()) === 0) this.store.haltTimer();
       if (!canvas) return;
-      this.renderer.draw(canvas, this.state());
+      this.renderer.draw(canvas, current);
     });
+  }
+
+  protected applyKit(): void {
+    const kit = loadEventKit();
+    if (!kit.title) {
+      this.notice.set('El kit del evento todavía no tiene nombre.');
+      return;
+    }
+    this.store.patch({ roundText: kit.title.slice(0, 32), goldColor: kit.or });
   }
 
   protected hidePanel(): void {
@@ -60,6 +79,8 @@ export class OverlayPage {
     if (key === 'p') this.store.bump('p2', 1);
     if (key === 'l') this.store.bump('p2', -1);
     if (key === 's') this.store.swapFighters();
+    if (key === 't') this.store.toggleTimer();
+    if (key === 'r') this.store.resetTimer();
     if (key === 'e') {
       event.preventDefault();
       void this.exportPng();

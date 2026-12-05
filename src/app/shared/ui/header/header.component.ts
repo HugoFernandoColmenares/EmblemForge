@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { NAV_LINKS } from '@core/data/navigation.data';
+import { navigationLinks } from '@core/data/navigation.data';
+import { chooseLocale as applyLocale, currentLocale } from '@core/i18n/copy';
 
 @Component({
   selector: 'app-header',
@@ -10,8 +11,12 @@ import { NAV_LINKS } from '@core/data/navigation.data';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent {
-  protected readonly links = NAV_LINKS;
+  protected readonly links = navigationLinks();
   protected readonly navOpen = signal(false);
+  protected readonly locale = currentLocale();
+  protected chooseLocale(locale: 'es' | 'en'): void {
+    if (locale !== this.locale) applyLocale(locale);
+  }
 
   protected skipContent(event: Event): void {
     event.preventDefault();

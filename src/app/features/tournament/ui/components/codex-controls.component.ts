@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { StatusMessage } from '@shared/ui/status-message.interface';
-import type { Tournament, TournamentMatch, WinnerPick, WinnerSide } from '@features/tournament/domain/tournament.interface';
+import type { CuadroFormato, Tournament, TournamentMatch, WinnerPick, WinnerSide } from '@features/tournament/domain/tournament.interface';
 import { resolveMatchWinnerSide } from '@features/tournament/infrastructure/tournament.engine';
 import { inputText } from '@shared/util/dom-value';
 import { PanelCardComponent } from '@shared/ui/panel-card/panel-card.component';
@@ -15,12 +15,16 @@ import { StatusMessageComponent } from '@shared/ui/status-message/status-message
 })
 export class CodexControlsComponent {
   readonly title = input.required<string>();
+  readonly formato = input.required<CuadroFormato>();
   readonly participants = input.required<string>();
   readonly tournament = input.required<Tournament>();
   readonly jsonText = input.required<string>();
   readonly status = input.required<StatusMessage>();
   readonly titleChange = output<string>();
+  readonly formatoChange = output<CuadroFormato>();
   readonly participantsChange = output<string>();
+  readonly importRoster = output<string>();
+  readonly useKit = output<void>();
   readonly jsonChange = output<string>();
   readonly generate = output<void>();
   readonly randomize = output<void>();
@@ -31,6 +35,20 @@ export class CodexControlsComponent {
 
   protected text(event: Event): string {
     return inputText(event);
+  }
+
+  protected formatoOf(event: Event): CuadroFormato {
+    const value = inputText(event);
+    return value === 'doble' || value === 'grupos' ? value : 'eliminacion';
+  }
+
+  protected async readRosterFile(event: Event): Promise<void> {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.importRoster.emit(await file.text());
   }
 
   protected side(match: TournamentMatch): WinnerSide | null {

@@ -1,4 +1,5 @@
 <app-panel-card title="Estilo">
+  <button panelAction type="button" class="btn btn-ghost" (click)="useKit.emit()">Kit</button>
   <div class="choice-grid">
     <button type="button" class="choice" [class.is-active]="state().visualStyle === 'arcade'" [attr.aria-pressed]="state().visualStyle === 'arcade'" (click)="chooseStyle('arcade')">Arcade</button>
     <button type="button" class="choice" [class.is-active]="state().visualStyle === 'manuscript'" [attr.aria-pressed]="state().visualStyle === 'manuscript'" (click)="chooseStyle('manuscript')">Manual antiguo</button>
@@ -56,6 +57,23 @@
   <div class="points" role="group" aria-labelledby="p2-points-label">
     <button type="button" class="btn btn-secondary" (click)="bump('p2', -1)" aria-label="Restar punto a P2">−</button>
     <button type="button" class="btn btn-secondary" [class.is-active]="state().p2Points >= state().pointsToWin" (click)="bump('p2', 1)" aria-label="Sumar punto a P2">+</button>
+  </div>
+</app-panel-card>
+
+<app-panel-card title="Reloj">
+  <p class="readout" aria-live="polite">{{ clock() }} <kbd>T</kbd></p>
+  <label class="stack-xs">
+    <span class="hint">Minutos</span>
+    <select class="control" [value]="state().timerBudgetMs / 60000" (change)="setMinutes($event)">
+      <option value="3">3</option>
+      <option value="2">2</option>
+      <option value="5">5</option>
+      <option value="10">10</option>
+    </select>
+  </label>
+  <div class="row">
+    <button type="button" class="btn btn-primary" (click)="toggleTimer()">{{ state().timerRunning ? 'Pausar reloj' : 'Iniciar reloj' }}</button>
+    <button type="button" class="btn btn-secondary" (click)="resetTimer()">Reiniciar <kbd>R</kbd></button>
   </div>
 </app-panel-card>
 

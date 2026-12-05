@@ -82,10 +82,11 @@ export function drawTournamentBracket(
     });
   });
 
+  const namedLinks = tournament.formato === 'doble' || tournament.formato === 'grupos';
   for (let column = 0; column < mainRounds.length - 1; column++) {
     const current = centers[column] ?? [];
     const next = centers[column + 1] ?? [];
-    current.forEach((from, matchIndex) => connectMatch(ctx, from, next, matchIndex, highlight));
+    current.forEach((from, matchIndex) => connectMatch(ctx, from, next, matchIndex, highlight, namedLinks));
   }
 
   const last = mainRounds[mainRounds.length - 1];
@@ -217,12 +218,15 @@ function connectMatch(
   next: readonly BracketSlot[],
   matchIndex: number,
   highlight: BracketHighlight,
+  namedLinks: boolean,
 ): void {
   const winnerName = resolveMatchWinnerName(from.match);
   let target = winnerName ? next.find((candidate) => candidate.match.izquierda === winnerName || candidate.match.derecha === winnerName) : undefined;
   let offset: number;
   if (target && winnerName) {
     offset = target.match.izquierda === winnerName ? -0.22 : 0.22;
+  } else if (namedLinks) {
+    return;
   } else {
     target = next[Math.floor(matchIndex / 2)];
     offset = matchIndex % 2 === 0 ? -0.22 : 0.22;

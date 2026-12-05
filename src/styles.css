@@ -761,7 +761,8 @@ label.btn {
     var(--color-vellum);
 }
 
-.topbar .nav-toggle {
+.topbar .nav-toggle,
+.topbar .btn-ghost {
   color: var(--color-argent);
   border-color: var(--color-or);
 }

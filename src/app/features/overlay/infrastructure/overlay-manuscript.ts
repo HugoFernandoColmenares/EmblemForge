@@ -1,5 +1,6 @@
 import type { OverlayState } from '@features/overlay/domain/overlay.interface';
-import { drawCrispText, drawManuscriptPoint, drawShieldPath, parchmentNoise } from '@features/overlay/infrastructure/overlay-draw';
+import { timerLabel, timerRemaining } from '@features/overlay/domain/timer';
+import { drawClock, drawCrispText, drawManuscriptPoint, drawShieldPath, parchmentNoise } from '@features/overlay/infrastructure/overlay-draw';
 
 export function drawManuscriptHud(ctx: CanvasRenderingContext2D, state: OverlayState): void {
   const noise = parchmentNoise(ctx);
@@ -127,4 +128,5 @@ export function drawManuscriptHud(ctx: CanvasRenderingContext2D, state: OverlayS
   ctx.stroke();
   drawCrispText(ctx, round, cx, ribbonY + ribbonH / 2 + 1, '#2a1709', ribbonW - 32);
   ctx.restore();
+  drawClock(ctx, timerLabel(timerRemaining(state, Date.now())), cx, ribbonY + ribbonH + 28, ink, '#f3e4c3');
 }

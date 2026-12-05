@@ -1,5 +1,6 @@
 import type { OverlayState } from '@features/overlay/domain/overlay.interface';
-import { drawArcadePoint, drawCrispText, drawHexagon, drawSkewedRect } from '@features/overlay/infrastructure/overlay-draw';
+import { timerLabel, timerRemaining } from '@features/overlay/domain/timer';
+import { drawArcadePoint, drawClock, drawCrispText, drawHexagon, drawSkewedRect } from '@features/overlay/infrastructure/overlay-draw';
 
 export function drawArcadeHud(ctx: CanvasRenderingContext2D, state: OverlayState): void {
   const showHealth = state.visualStyle !== 'manuscript' && state.showHealth;
@@ -176,4 +177,5 @@ export function drawArcadeHud(ctx: CanvasRenderingContext2D, state: OverlayState
   ctx.stroke();
   drawCrispText(ctx, round, cx, ribbonY + ribbonH / 2 + 1, '#ffffff', ribbonW - 20, '#000000', 2);
   ctx.restore();
+  drawClock(ctx, timerLabel(timerRemaining(state, Date.now())), cx, ribbonY + ribbonH + 28, '#f3e4c3', '#16120e');
 }

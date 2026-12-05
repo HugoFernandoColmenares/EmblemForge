@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { studioCopy } from '@core/i18n/copy';
 import type { OverlayState } from '@features/overlay/domain/overlay.interface';
 
 @Component({
@@ -9,6 +10,7 @@ import type { OverlayState } from '@features/overlay/domain/overlay.interface';
   host: { class: 'stage' },
 })
 export class OverlayStageComponent {
+  protected readonly folio = studioCopy().overlay;
   readonly state = input.required<OverlayState>();
   readonly showControls = output<void>();
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('hud');

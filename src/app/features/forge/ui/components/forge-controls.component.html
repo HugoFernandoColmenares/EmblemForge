@@ -1,4 +1,5 @@
 <app-panel-card title="1. Escudo">
+  <button panelAction type="button" class="btn btn-ghost" (click)="useKit.emit()">Kit</button>
   <button panelAction type="button" class="btn btn-ghost" (click)="exampleRequested.emit()">Ejemplo</button>
   <label class="dropzone" [class.is-dragover]="dragging()" (dragover)="over($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
     <strong>Sube un PNG sin fondo</strong>

@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DEFAULT_OVERLAY } from '@features/overlay/domain/overlay.data';
 import { isOverlayState } from '@features/overlay/domain/guards';
@@ -6,6 +6,7 @@ import type { OverlayState } from '@features/overlay/domain/overlay.interface';
 import { OVERLAY_CHANNEL } from '@features/overlay/application/overlay.store';
 import { loadVersioned } from '@core/services/local-store';
 import { loadCanvasFonts } from '@shared/media/studio-fonts';
+import { timerRemaining } from '@features/overlay/domain/timer';
 import { OverlayRenderer } from '@features/overlay/infrastructure/overlay-renderer';
 
 const OVERLAY_KEY = 'emblemforge.overlay';
@@ -26,8 +27,17 @@ export class OverlayOutputPage {
   )) ?? { ...DEFAULT_OVERLAY, backdrop: 'clear' };
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       void loadCanvasFonts().then(() => this.paint());
+      const clock = globalThis.setInterval(() => {
+        if (!this.state.timerRunning) return;
+        if (timerRemaining(this.state, Date.now()) === 0) {
+          this.state = { ...this.state, timerRunning: false, timerStartedAt: null, timerRemainingMs: 0 };
+        }
+        this.paint();
+      }, 250);
+      destroyRef.onDestroy(() => globalThis.clearInterval(clock));
       if (typeof BroadcastChannel === 'undefined') return;
       const channel = new BroadcastChannel(OVERLAY_CHANNEL);
       channel.onmessage = (event: MessageEvent<OverlayState>) => {

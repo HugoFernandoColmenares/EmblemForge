@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { OVERLAY_BACKDROPS, OVERLAY_THEMES } from '@features/overlay/domain/overlay.data';
 import type { OverlayBackdrop, OverlayPlayer, OverlayState, OverlayThemeId } from '@features/overlay/domain/overlay.interface';
 import { asOverlayBackdrop, asOverlayTheme } from '@features/overlay/domain/guards';
+import { timerLabel, timerRemaining } from '@features/overlay/domain/timer';
 import { OverlayStore } from '@features/overlay/application/overlay.store';
 import { inputNumber, inputText } from '@shared/util/dom-value';
 import { PanelCardComponent } from '@shared/ui/panel-card/panel-card.component';
@@ -18,7 +19,9 @@ export class OverlayControlsComponent {
   private readonly store = inject(OverlayStore);
   readonly state = input.required<OverlayState>();
   readonly notice = input('');
+  readonly now = input(Date.now());
   readonly exportPng = output<void>();
+  readonly useKit = output<void>();
   readonly hidePanel = output<void>();
 
   protected readonly themes = OVERLAY_THEMES;
@@ -59,6 +62,27 @@ export class OverlayControlsComponent {
 
   protected bump(player: OverlayPlayer, direction: 1 | -1): void {
     this.store.bump(player, direction);
+  }
+
+  protected clock(): string {
+    return timerLabel(timerRemaining(this.state(), this.now()));
+  }
+
+  protected minutes(event: Event): number {
+    const value = Number(inputText(event));
+    return value === 2 || value === 5 || value === 10 ? value : 3;
+  }
+
+  protected setMinutes(event: Event): void {
+    this.store.resetTimer(this.minutes(event));
+  }
+
+  protected toggleTimer(): void {
+    this.store.toggleTimer();
+  }
+
+  protected resetTimer(): void {
+    this.store.resetTimer();
   }
 
   protected swap(): void {

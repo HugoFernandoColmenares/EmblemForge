@@ -1,4 +1,5 @@
-import type { Tournament, TournamentMatch, WinnerSide } from '@features/tournament/domain/tournament.interface';
+import { randomizeSpecial, settle, withSide, buildSpecialCuadro } from '@features/tournament/domain/formats';
+import type { CuadroFormato, Tournament, TournamentMatch, WinnerSide } from '@features/tournament/domain/tournament.interface';
 import {
   bracketToTournament,
   createBracket,
@@ -48,8 +49,9 @@ export function buildTournamentFromParticipants(participants: readonly string[],
 
 export const DEFAULT_BRACKET_SEED = 20261203;
 
-export function buildFromText(raw: string, title: string, seed?: number): Tournament {
-  return buildTournamentFromParticipants(raw.split('\n'), title, seed);
+export function buildFromText(raw: string, title: string, seed?: number, formato: CuadroFormato = 'eliminacion'): Tournament {
+  if (formato === 'doble' || formato === 'grupos') return buildSpecialCuadro(raw.split('\n'), title, formato);
+  return { ...buildTournamentFromParticipants(raw.split('\n'), title, seed), formato: 'eliminacion' };
 }
 
 export function propagateWinners(tournament: Tournament): Tournament {
@@ -57,6 +59,7 @@ export function propagateWinners(tournament: Tournament): Tournament {
 }
 
 export function randomizeWinners(tournament: Tournament): Tournament {
+  if (isSpecial(tournament)) return randomizeSpecial(tournament);
   return tournamentRandomized(tournament);
 }
 
@@ -66,7 +69,12 @@ export function assignWinner(
   matchIdx: number,
   side: WinnerSide,
 ): Tournament {
+  if (isSpecial(tournament)) return withSide(tournament, roundIdx, matchIdx, side);
   return tournamentWithDecision(tournament, roundIdx, matchIdx, side);
+}
+
+function isSpecial(tournament: Tournament): boolean {
+  return tournament.formato === 'doble' || tournament.formato === 'grupos';
 }
 
 function readString(value: unknown): string | undefined {
@@ -113,8 +121,16 @@ export function validateTournamentJson(data: unknown): Tournament {
     };
   });
 
-  return bracketToTournament(tournamentToBracket({
+  const formato = readFormato(record['formato']);
+  const parsed: Tournament = {
     titulo: readString(record['titulo']) ?? 'Codex Duelli',
+    ...(formato ? { formato } : {}),
     rondas,
-  }));
+  };
+  if (formato === 'doble' || formato === 'grupos') return settle(parsed);
+  return bracketToTournament(tournamentToBracket(parsed));
+}
+
+function readFormato(value: unknown): CuadroFormato | undefined {
+  return value === 'eliminacion' || value === 'doble' || value === 'grupos' ? value : undefined;
 }

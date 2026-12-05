@@ -4,6 +4,7 @@ import type { ForgePlaybackSnapshot } from '@features/forge/domain/forge.interfa
 import { ForgeScene } from '@features/forge/infrastructure/forge-scene';
 import { FORGE_RENDERER, type ForgeRendererPort } from '@features/forge/application/forge.tokens';
 import { ForgeStore } from '@features/forge/application/forge.store';
+import { loadEventKit } from '@core/event/event-kit';
 import { prefersReducedMotion } from '@shared/util/dom-value';
 import { ExportController } from '@shared/media/export-controller';
 import { loadCanvasFonts } from '@shared/media/studio-fonts';
@@ -76,6 +77,20 @@ export class ForgePage {
 
   protected useExample(): void {
     void this.scene?.useExample();
+  }
+
+  protected applyKit(): void {
+    const kit = loadEventKit();
+    if (!kit.title && !kit.emblemDataUrl) {
+      this.playback.update((snapshot) => ({ ...snapshot, message: 'El kit del evento todavía está vacío.' }));
+      return;
+    }
+    if (kit.title) this.store.patch({ title: { ...this.project().title, text: kit.title } });
+    if (!kit.emblemDataUrl) return;
+    void fetch(kit.emblemDataUrl)
+      .then((response) => response.blob())
+      .then((blob) => this.loadFile(new File([blob], kit.emblemName || 'emblema.png', { type: blob.type || 'image/png' })))
+      .catch(() => this.playback.update((snapshot) => ({ ...snapshot, message: 'No se pudo abrir el emblema del kit.' })));
   }
 
   protected toggle(): void {

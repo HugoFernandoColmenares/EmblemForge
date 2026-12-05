@@ -1,11 +1,26 @@
 <app-panel-card title="I. Participantes">
+  <div class="row">
+    <button type="button" class="btn btn-secondary" (click)="useKit.emit()">Usar kit del evento</button>
+  </div>
   <label class="stack-xs">
     <span class="hint">Título del pergamino</span>
     <input class="control" type="text" [value]="title()" (input)="titleChange.emit(text($event))" />
   </label>
   <label class="stack-xs">
+    <span class="hint">Formato</span>
+    <select class="control" [value]="formato()" (change)="formatoChange.emit(formatoOf($event))">
+      <option value="eliminacion" [selected]="formato() === 'eliminacion'">Eliminación simple</option>
+      <option value="doble" [selected]="formato() === 'doble'">Doble eliminación</option>
+      <option value="grupos" [selected]="formato() === 'grupos'">Grupos</option>
+    </select>
+  </label>
+  <label class="stack-xs">
     <span class="hint">Combatientes, uno por línea</span>
     <textarea class="textarea" rows="6" [value]="participants()" (input)="participantsChange.emit(text($event))"></textarea>
+  </label>
+  <label class="btn btn-secondary">
+    Importar CSV
+    <input class="sr-only" type="file" accept=".csv,text/csv,text/plain" (change)="readRosterFile($event)" />
   </label>
   <div class="row">
     <button
