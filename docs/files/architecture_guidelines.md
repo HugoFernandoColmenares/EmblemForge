@@ -35,45 +35,37 @@ El rendimiento manda sobre la simetría estética del árbol de carpetas y sobre
 
 ## Capas
 
-El dominio del cuadro vive en `src/app/features/tournament/domain` y no importa Angular ni el DOM. El JSON en español es un adaptador (`features/tournament/infrastructure`). Los contratos que cruzan estudios siguen en `core`; los tipos de un solo estudio viven junto a su dominio. `core` ya no es el único lugar para interfaces.
+Cada estudio es un contexto en `src/app/features/<contexto>` con `domain`, `application`, `infrastructure` y `ui`. El dominio no importa Angular, el DOM ni Three.js. El JSON en español del códice es el adaptador de infraestructura. Los contratos que cruzan estudios viven en `shared` o en `core`. Los tipos de un solo estudio viven en el `domain` de ese estudio. La API pública de cada contexto es su `index.ts`. ESLint impide que un contexto importe el interior de otro.
 
 ```text
 src/app/
-  core/
-    interfaces/     contratos y alias de tipo. Único lugar donde pueden declararse
-    data/           literales: navegación, presets, paletas, participantes de ejemplo
-    services/
-      utils/        funciones puras (easing, slug, lectura de inputs)
-      media/        GIF, WebM y descarga
-      forge/        escena 3D y composición 2D
-      tournament/   cuadro, pergamino, escenas y reproductor
-      overlay/      pintado del marcador
+  core/                 descarga, almacenamiento versionado, navegación y estudios del inicio
   shared/
-    components/     header, footer, sidebar, panel y tarjeta de estudio
+    ui/                 header, footer, sidebar, panel, tarjeta y mensaje de estado
+    media/              GIF, WebM, reloj, exportación y fuentes de lienzo
+    util/               easing, slug y lectura de inputs
+  features/
+    tournament/         dominio del cuadro, store, pergamino y página del códice
+    forge/              proyecto 3D, store, escena Three y página de la forja
+    overlay/            marcador, preferencias de vista, store y salida para OBS
   pages/
     home/
-    forge/
-    codex/
-    overlay/
+    not-found/
 ```
 
-No hay carpeta `guards`. Ninguna ruta exige sesión. Cuando haga falta un guard, vivirá en `core` e importará sus contratos desde `core/interfaces`. No se crean archivos vacíos “por si acaso”.
+No hay guards de ruta. Ninguna ruta exige sesión. No se crean archivos vacíos “por si acaso”.
 
 ### Core
 
-Infraestructura. Aquí no hay plantillas ni CSS.
-
-- `interfaces/`: cada `interface` y cada `type` del dominio. Un servicio no declara un contrato al lado de la implementación. Las filas JSON del códice (`titulo`, `rondas`, `izquierda`, `ganador`) se conservan porque son el formato de archivo que ya existía.
-- `data/`: constantes. Los servicios no esconden listas de temas ni nombres de ejemplo.
-- `services/`: motores y efectos de navegador. Lo que no toca el DOM es una función. `DownloadService` es el único `@Injectable` de raíz porque cualquier estudio puede guardar un `Blob`.
+Servicios de aplicación que cualquier pantalla puede usar: descarga y almacenamiento versionado. La navegación y las tarjetas del inicio siguen aquí. Ya no concentra los tipos de cada estudio.
 
 ### Shared
 
-Piezas de presentación sin estado de dominio. Reciben `input()` y proyectan contenido. El header conoce las rutas; no conoce emblemas, combates ni participantes.
+Piezas de presentación sin estado de dominio, más el núcleo de medios (GIF, WebM, reloj). El header conoce las rutas; no conoce emblemas, combates ni participantes.
 
-### Pages
+### Features
 
-Cada ruta perezosa tiene un coordinador. El coordinador guarda los signals, llama al motor y reparte el estado a los hijos. Los hijos de `components/` no importan Three ni el codificador GIF.
+El coordinador de cada ruta guarda la reproducción y llama al store. El store acepta intenciones (`patch`, `setStyle`, `pickWinner`) y persiste. Los hijos de `ui/` no importan Three ni el codificador GIF.
 
 | Ruta | Coordinador | Hijos |
 | --- | --- | --- |
@@ -91,6 +83,7 @@ Definidos en `tsconfig.json`:
 | `@core/*` | `src/app/core/*` |
 | `@shared/*` | `src/app/shared/*` |
 | `@pages/*` | `src/app/pages/*` |
+| `@features/*` | `src/app/features/*` |
 
 ## Reglas de código
 

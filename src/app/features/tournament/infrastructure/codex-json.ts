@@ -1,5 +1,5 @@
-import { BYE_LABEL, PENDING_LABEL } from '@core/data/tournament.data';
-import type { Tournament, WinnerSide } from '@core/interfaces/tournament.interface';
+import { BYE_LABEL, PENDING_LABEL } from '@features/tournament/domain/tournament.data';
+import type { Tournament, WinnerSide } from '@features/tournament/domain/tournament.interface';
 import type { Bracket, DerivedMatch, Entrant, EntrantId, Side, Slot } from '@features/tournament/domain/bracket';
 import { entrantId } from '@features/tournament/domain/bracket';
 import { buildBracket } from '@features/tournament/domain/seeding';

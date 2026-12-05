@@ -1,0 +1,9 @@
+<app-sidebar>
+  <app-overlay-controls
+    [state]="state()"
+    [notice]="notice()"
+    (exportPng)="exportPng()"
+    (hidePanel)="hidePanel()"
+  />
+</app-sidebar>
+<app-overlay-stage [state]="state()" (showControls)="showPanel()" />

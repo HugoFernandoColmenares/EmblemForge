@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { STUDIOS } from '@core/data/studios.data';
-import { StudioCardComponent } from '@shared/components/studio-card/studio-card.component';
+import { StudioCardComponent } from '@shared/ui/studio-card/studio-card.component';
 
 @Component({
   selector: 'app-home-page',

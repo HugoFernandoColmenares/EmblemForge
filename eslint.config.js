@@ -33,10 +33,53 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['src/app/features/**/domain/**/*.ts'],
+    files: ['src/app/features/forge/**/*.ts'],
+    ignores: ['src/app/features/forge/index.ts', 'src/app/features/forge/**/domain/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', {
-        patterns: ['@angular/*', '@core/*', '@pages/*', '@shared/*'],
+        patterns: ['@features/tournament', '@features/tournament/*', '@features/overlay', '@features/overlay/*'],
+      }],
+    },
+  },
+  {
+    files: ['src/app/features/tournament/**/*.ts'],
+    ignores: ['src/app/features/tournament/index.ts', 'src/app/features/tournament/**/domain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: ['@features/forge', '@features/forge/*', '@features/overlay', '@features/overlay/*'],
+      }],
+    },
+  },
+  {
+    files: ['src/app/features/overlay/**/*.ts'],
+    ignores: ['src/app/features/overlay/index.ts', 'src/app/features/overlay/**/domain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: ['@features/forge', '@features/forge/*', '@features/tournament', '@features/tournament/*'],
+      }],
+    },
+  },
+  {
+    files: ['src/app/features/forge/**/domain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: ['@angular/*', '@core/*', '@pages/*', '@shared/*', 'three', '@features/tournament', '@features/tournament/*', '@features/overlay', '@features/overlay/*'],
+      }],
+    },
+  },
+  {
+    files: ['src/app/features/tournament/**/domain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: ['@angular/*', '@core/*', '@pages/*', '@shared/*', 'three', '@features/forge', '@features/forge/*', '@features/overlay', '@features/overlay/*'],
+      }],
+    },
+  },
+  {
+    files: ['src/app/features/overlay/**/domain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: ['@angular/*', '@core/*', '@pages/*', '@shared/*', 'three', '@features/forge', '@features/forge/*', '@features/tournament', '@features/tournament/*'],
       }],
     },
   },

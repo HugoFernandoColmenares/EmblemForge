@@ -1,0 +1,18 @@
+<app-sidebar [locked]="playback().exporting">
+  <app-forge-controls
+    [project]="project()"
+    (fileSelected)="loadFile($event)"
+    (exampleRequested)="useExample()"
+  />
+</app-sidebar>
+<app-forge-stage
+  [project]="project()"
+  [playback]="playback()"
+  [ready]="ready()"
+  (togglePlay)="toggle()"
+  (restart)="restart()"
+  (seek)="seek($event)"
+  (durationChange)="setDuration($event)"
+  (exportVideo)="exportVideo()"
+  (exportGif)="exportGif()"
+/>

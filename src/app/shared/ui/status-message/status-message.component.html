@@ -1,0 +1,3 @@
+@if (text()) {
+  <p class="status" [class.is-error]="error()" [id]="messageId() ?? null" [attr.role]="error() ? 'alert' : null" aria-live="polite">{{ text() }}</p>
+}

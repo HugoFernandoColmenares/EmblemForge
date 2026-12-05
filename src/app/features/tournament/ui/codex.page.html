@@ -1,0 +1,27 @@
+<app-sidebar [locked]="playback().exporting">
+  <app-codex-controls
+    [title]="title()"
+    [participants]="participants()"
+    [tournament]="tournament()"
+    [jsonText]="jsonText()"
+    [status]="status()"
+    (titleChange)="store.setTitle($event)"
+    (participantsChange)="store.setParticipants($event)"
+    (jsonChange)="store.setJson($event)"
+    (generate)="generate()"
+    (randomize)="randomize()"
+    (applyJson)="applyJson()"
+    (downloadJson)="downloadJson()"
+    (loadJson)="loadJson($event)"
+    (winner)="pickWinner($event)"
+  />
+</app-sidebar>
+<app-codex-stage
+  [playback]="playback()"
+  [ready]="ready()"
+  (togglePlay)="toggle()"
+  (restart)="restart()"
+  (seek)="seek($event)"
+  (exportVideo)="exportVideo()"
+  (exportGif)="exportGif($event)"
+/>

@@ -1,34 +1,42 @@
 import { Routes } from '@angular/router';
 
+const homeDescription = 'Estudio para animar emblemas 3D, cuadros de torneo en pergamino y overlays de combate.';
+
 export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('@pages/home/home.page').then((module) => module.HomePage),
     title: 'EmblemForge',
+    data: { description: homeDescription, canonical: '/' },
   },
   {
     path: 'forge',
-    loadComponent: () => import('@pages/forge/forge.page').then((module) => module.ForgePage),
+    loadComponent: () => import('@features/forge').then((module) => module.ForgePage),
     title: 'Forja 3D · EmblemForge',
+    data: { description: 'Extruye un emblema PNG, anímalo y expórtalo a WebM o GIF.', canonical: '/forge' },
   },
   {
     path: 'codex',
-    loadComponent: () => import('@pages/codex/codex.page').then((module) => module.CodexPage),
+    loadComponent: () => import('@features/tournament').then((module) => module.CodexPage),
     title: 'Codex · EmblemForge',
+    data: { description: 'Cuadro de torneo sobre pergamino, con siembra, vencedores y exportación.', canonical: '/codex' },
   },
   {
     path: 'overlay',
-    loadComponent: () => import('@pages/overlay/overlay.page').then((module) => module.OverlayPage),
+    loadComponent: () => import('@features/overlay').then((module) => module.OverlayPage),
     title: 'Overlay · EmblemForge',
+    data: { description: 'Marcador de combate en estilo arcade o de tratado, exportable a PNG.', canonical: '/overlay' },
   },
   {
     path: 'overlay/output',
-    loadComponent: () => import('@pages/overlay/overlay-output.page').then((module) => module.OverlayOutputPage),
+    loadComponent: () => import('@features/overlay').then((module) => module.OverlayOutputPage),
     title: 'Marcador · EmblemForge',
+    data: { description: 'Salida sin interfaz para una fuente de navegador en OBS.', canonical: '/overlay/output' },
   },
   {
     path: '**',
     loadComponent: () => import('@pages/not-found/not-found.page').then((module) => module.NotFoundPage),
     title: 'No encontrado · EmblemForge',
+    data: { description: 'Esa ruta no existe en EmblemForge.', canonical: '/' },
   },
 ];

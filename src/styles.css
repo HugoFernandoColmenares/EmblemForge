@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url("/fonts/f4.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url("/fonts/f36.woff2") format("woff2");
+}
+
 :root {
   --color-bg: #0b0c10;
   --color-surface: #14161e;

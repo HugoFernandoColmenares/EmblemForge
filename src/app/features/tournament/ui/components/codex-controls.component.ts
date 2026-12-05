@@ -1,0 +1,45 @@
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import type { StatusMessage } from '@shared/ui/status-message.interface';
+import type { Tournament, TournamentMatch, WinnerPick, WinnerSide } from '@features/tournament/domain/tournament.interface';
+import { resolveMatchWinnerSide } from '@features/tournament/infrastructure/tournament.engine';
+import { inputText } from '@shared/util/dom-value';
+import { PanelCardComponent } from '@shared/ui/panel-card/panel-card.component';
+import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
+
+@Component({
+  selector: 'app-codex-controls',
+  imports: [PanelCardComponent, StatusMessageComponent],
+  templateUrl: './codex-controls.component.html',
+  styleUrl: './codex-controls.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CodexControlsComponent {
+  readonly title = input.required<string>();
+  readonly participants = input.required<string>();
+  readonly tournament = input.required<Tournament>();
+  readonly jsonText = input.required<string>();
+  readonly status = input.required<StatusMessage>();
+  readonly titleChange = output<string>();
+  readonly participantsChange = output<string>();
+  readonly jsonChange = output<string>();
+  readonly generate = output<void>();
+  readonly randomize = output<void>();
+  readonly applyJson = output<void>();
+  readonly downloadJson = output<void>();
+  readonly loadJson = output<File>();
+  readonly winner = output<WinnerPick>();
+
+  protected text(event: Event): string {
+    return inputText(event);
+  }
+
+  protected side(match: TournamentMatch): WinnerSide | null {
+    return resolveMatchWinnerSide(match);
+  }
+
+  protected choose(event: Event): void {
+    const target = event.target;
+    const file = target instanceof HTMLInputElement ? target.files?.[0] : undefined;
+    if (file) this.loadJson.emit(file);
+  }
+}
