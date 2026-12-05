@@ -21,6 +21,7 @@ export interface Scoreboard {
   readonly centerMain: string;
   readonly roundText: string;
   readonly showHealth: boolean;
+  readonly pointsToWin: 5 | 7 | 10;
 }
 
 export interface OverlayViewPrefs {
@@ -33,6 +34,7 @@ export interface OverlayViewPrefs {
   readonly barStart: string;
   readonly barEnd: string;
   readonly controlsHidden: boolean;
+  readonly doubles: boolean;
 }
 
 export interface OverlayState extends Scoreboard, OverlayViewPrefs {}

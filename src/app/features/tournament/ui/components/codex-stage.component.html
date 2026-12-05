@@ -1,3 +1,4 @@
+<h1 class="folio-title">El Códice</h1>
 <div class="canvas-frame">
   <canvas #stage width="960" height="540" aria-label="Pergamino del torneo"></canvas>
 </div>
@@ -35,8 +36,8 @@
       </select>
     </label>
     <div class="row">
-      <button type="button" class="btn btn-gold" [disabled]="!ready() || playback().exporting" (click)="exportVideo.emit()">Vídeo .webm</button>
-      <button type="button" class="btn btn-fire" [disabled]="!ready() || playback().exporting" (click)="exportGif.emit(scale())">GIF</button>
+      <button type="button" class="btn btn-gold" [disabled]="!ready() || playback().exporting" (click)="exportVideo.emit()">Sellar WebM</button>
+      <button type="button" class="btn btn-fire" [disabled]="!ready() || playback().exporting" (click)="exportGif.emit(scale())">Sellar GIF</button>
     </div>
   </div>
   @if (playback().exporting || playback().message) {

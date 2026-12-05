@@ -25,6 +25,7 @@ export class OverlayStore {
       centerMain: current.centerMain,
       roundText: current.roundText,
       showHealth: current.showHealth,
+      pointsToWin: current.pointsToWin,
     };
   });
   readonly notice = signal('');
@@ -50,10 +51,6 @@ export class OverlayStore {
 
   setStyle(style: OverlayStyle): void {
     const theme = OVERLAY_THEMES.find((item) => item.id === (style === 'manuscript' ? 'fiore' : 'arcade')) ?? OVERLAY_THEMES[0];
-    const current = this.state();
-    const roundText = style === 'manuscript'
-      ? (current.roundText === 'ROUND 1' ? 'ASSAULT I' : current.roundText)
-      : (current.roundText === 'ASSAULT I' ? 'ROUND 1' : current.roundText);
     this.patch({
       visualStyle: style,
       theme: theme.id,
@@ -62,7 +59,6 @@ export class OverlayStore {
       goldColor: theme.palette.gold,
       barStart: theme.palette.barStart,
       barEnd: theme.palette.barEnd,
-      roundText,
     });
   }
 
@@ -77,6 +73,14 @@ export class OverlayStore {
       barStart: theme.palette.barStart,
       barEnd: theme.palette.barEnd,
     });
+  }
+
+  bump(player: OverlayPlayer, direction: 1 | -1): void {
+    const current = this.state();
+    const step = current.doubles ? 2 : 1;
+    const key = player === 'p1' ? 'p1Points' : 'p2Points';
+    const next = Math.max(0, Math.min(current.pointsToWin, current[key] + direction * step));
+    this.patch({ [key]: next });
   }
 
   setPoints(player: OverlayPlayer, value: number): void {

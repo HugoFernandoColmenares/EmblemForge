@@ -42,7 +42,7 @@ export const FORGE_TEMPLATES: readonly ForgeTemplateOption[] = [
   { id: 'armagedon', name: 'Impacto Armagedón', description: 'Cae, gira y abre grietas de fuego en el suelo.', wide: true },
   { id: 'orbita', name: 'Órbita real', description: 'Levitación, giro completo y aura dorada.', wide: false },
   { id: 'forja', name: 'Forja de guerra', description: 'Golpe de acero y chispas fundidas.', wide: false },
-  { id: 'espectral', name: 'Portal arcano', description: 'Emerge de un sello en el suelo.', wide: false },
+  { id: 'espectral', name: 'Sello de tierra', description: 'Emerge de un sello dorado en el suelo.', wide: false },
   { id: 'carga', name: 'Carga frontal', description: 'Embiste desde el fondo con onda expansiva.', wide: false },
 ];
 

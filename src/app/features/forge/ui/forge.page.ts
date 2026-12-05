@@ -7,17 +7,21 @@ import { ForgeStore } from '@features/forge/application/forge.store';
 import { prefersReducedMotion } from '@shared/util/dom-value';
 import { ExportController } from '@shared/media/export-controller';
 import { loadCanvasFonts } from '@shared/media/studio-fonts';
+import { FolioSwitchComponent } from '@shared/ui/folio-switch/folio-switch.component';
 import { SidebarComponent } from '@shared/ui/sidebar/sidebar.component';
 import { ForgeControlsComponent } from '@features/forge/ui/components/forge-controls.component';
 import { ForgeStageComponent } from '@features/forge/ui/components/forge-stage.component';
 
 @Component({
   selector: 'app-forge-page',
-  imports: [SidebarComponent, ForgeControlsComponent, ForgeStageComponent],
+  imports: [FolioSwitchComponent, SidebarComponent, ForgeControlsComponent, ForgeStageComponent],
+  host: {
+    class: 'workspace',
+    '(document:keydown)': 'onKey($event)',
+  },
   templateUrl: './forge.page.html',
   styleUrl: './forge.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'workspace' },
   providers: [
     ForgeStore,
     {
@@ -90,6 +94,18 @@ export class ForgePage {
     this.store.setDuration(duration);
   }
 
+  protected onKey(event: KeyboardEvent): void {
+    if (isField(event.target)) return;
+    if (event.code === 'Space') {
+      event.preventDefault();
+      this.toggle();
+    }
+    if (event.key.toLowerCase() === 'e') {
+      event.preventDefault();
+      void this.exportVideo();
+    }
+  }
+
   protected async exportVideo(): Promise<void> {
     const message = await this.exports.save(
       `emblema-3d-${this.project().template}.webm`,
@@ -121,4 +137,8 @@ export class ForgePage {
       }));
     }
   }
+}
+
+function isField(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
 }

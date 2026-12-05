@@ -86,7 +86,7 @@ const espectral: TemplateTimeline = (target, project, time, _duration, restingY)
   target.emblem.position.set(0, -2.6 + (restingY + 2.85) * rise + Math.sin(time * 2) * 0.08, 0);
   target.emblem.rotation.y = (1 - rise) * Math.PI * 2 + Math.sin(time * 0.9) * 0.2;
   target.emblem.rotation.x = (1 - rise) * 0.6;
-  target.impactLight.color.setHex(0x38bdf8);
+  target.impactLight.color.setHex(0xc9a227);
   target.impactLight.intensity = 2 * portal * project.fxIntensity;
   return { shakeX: 0, shakeY: 0, burst: 0 };
 };

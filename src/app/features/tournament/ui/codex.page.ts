@@ -9,18 +9,19 @@ import { prefersReducedMotion } from '@shared/util/dom-value';
 import { ExportController } from '@shared/media/export-controller';
 import { loadCanvasFonts } from '@shared/media/studio-fonts';
 import { DownloadService } from '@core/services/download.service';
+import { FolioSwitchComponent } from '@shared/ui/folio-switch/folio-switch.component';
 import { SidebarComponent } from '@shared/ui/sidebar/sidebar.component';
 import { CodexControlsComponent } from '@features/tournament/ui/components/codex-controls.component';
 import { CodexStageComponent } from '@features/tournament/ui/components/codex-stage.component';
 
 @Component({
   selector: 'app-codex-page',
-  imports: [SidebarComponent, CodexControlsComponent, CodexStageComponent],
+  imports: [FolioSwitchComponent, SidebarComponent, CodexControlsComponent, CodexStageComponent],
+  host: { class: 'workspace', '(document:keydown)': 'onKey($event)' },
   templateUrl: './codex.page.html',
   styleUrl: './codex.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [CodexStore, { provide: PARCHMENT_RENDERER, useValue: renderFrameAtTime }],
-  host: { class: 'workspace' },
 })
 export class CodexPage {
   private readonly downloads = inject(DownloadService);
@@ -92,6 +93,18 @@ export class CodexPage {
     this.player?.setTournament(this.store.pickWinner(pick), false);
   }
 
+  protected onKey(event: KeyboardEvent): void {
+    if (isTyping(event.target)) return;
+    if (event.code === 'Space') {
+      event.preventDefault();
+      this.toggle();
+    }
+    if (event.key.toLowerCase() === 'e') {
+      event.preventDefault();
+      void this.exportVideo();
+    }
+  }
+
   protected toggle(): void { this.player?.toggle(); }
   protected restart(): void { this.player?.restart(); }
   protected seek(time: number): void { this.player?.seek(time); }
@@ -114,4 +127,8 @@ export class CodexPage {
     this.player.setTournament(this.tournament());
     this.ready.set(true);
   }
+}
+
+function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
 }

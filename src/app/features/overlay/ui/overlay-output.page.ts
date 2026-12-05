@@ -1,4 +1,5 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { DEFAULT_OVERLAY } from '@features/overlay/domain/overlay.data';
 import { isOverlayState } from '@features/overlay/domain/guards';
 import type { OverlayState } from '@features/overlay/domain/overlay.interface';
@@ -14,9 +15,10 @@ const OVERLAY_KEY = 'emblemforge.overlay';
   templateUrl: './overlay-output.page.html',
   styleUrl: './overlay-output.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'output-stage' },
+  host: { class: 'output-stage', '(document:keydown.escape)': 'back()' },
 })
 export class OverlayOutputPage {
+  private readonly router = inject(Router);
   private readonly renderer = new OverlayRenderer();
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('hud');
   private state: OverlayState = loadVersioned(OVERLAY_KEY, 1, (data) => (
@@ -34,6 +36,10 @@ export class OverlayOutputPage {
         this.paint();
       };
     });
+  }
+
+  protected back(): void {
+    void this.router.navigateByUrl('/overlay');
   }
 
   private paint(): void {

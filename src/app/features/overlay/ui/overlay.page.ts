@@ -4,13 +4,14 @@ import { OverlayRenderer } from '@features/overlay/infrastructure/overlay-render
 import { errorMessage, slugify } from '@shared/util/dom-value';
 import { loadCanvasFonts } from '@shared/media/studio-fonts';
 import { DownloadService } from '@core/services/download.service';
+import { FolioSwitchComponent } from '@shared/ui/folio-switch/folio-switch.component';
 import { SidebarComponent } from '@shared/ui/sidebar/sidebar.component';
 import { OverlayControlsComponent } from '@features/overlay/ui/components/overlay-controls.component';
 import { OverlayStageComponent } from '@features/overlay/ui/components/overlay-stage.component';
 
 @Component({
   selector: 'app-overlay-page',
-  imports: [SidebarComponent, OverlayControlsComponent, OverlayStageComponent],
+  imports: [FolioSwitchComponent, SidebarComponent, OverlayControlsComponent, OverlayStageComponent],
   templateUrl: './overlay.page.html',
   styleUrl: './overlay.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +19,7 @@ import { OverlayStageComponent } from '@features/overlay/ui/components/overlay-s
   host: {
     class: 'workspace',
     '[class.is-controls-hidden]': 'state().controlsHidden',
+    '(document:keydown)': 'onKey($event)',
   },
 })
 export class OverlayPage {
@@ -50,6 +52,20 @@ export class OverlayPage {
     this.store.showControls();
   }
 
+  protected onKey(event: KeyboardEvent): void {
+    if (isTyping(event.target)) return;
+    const key = event.key.toLowerCase();
+    if (key === 'q') this.store.bump('p1', 1);
+    if (key === 'a') this.store.bump('p1', -1);
+    if (key === 'p') this.store.bump('p2', 1);
+    if (key === 'l') this.store.bump('p2', -1);
+    if (key === 's') this.store.swapFighters();
+    if (key === 'e') {
+      event.preventDefault();
+      void this.exportPng();
+    }
+  }
+
   protected async exportPng(): Promise<void> {
     const current = this.state();
     try {
@@ -62,4 +78,10 @@ export class OverlayPage {
       this.notice.set(errorMessage(error, 'No se pudo exportar el PNG.'));
     }
   }
+}
+
+function isTyping(target: EventTarget | null): boolean {
+  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+  if (!(target instanceof HTMLInputElement)) return false;
+  return target.type === 'text' || target.type === 'number' || target.type === 'search' || target.type === 'url' || target.type === 'email';
 }

@@ -119,8 +119,10 @@ export function drawArcadeHud(ctx: CanvasRenderingContext2D, state: OverlayState
     ctx.restore();
 
     y += plateH + 34;
-    for (let point = 1; point <= 3; point++) {
-      const circleX = isP1 ? p1Edge - 36 - (point - 1) * 68 : p2Edge + 36 + (point - 1) * 68;
+    const target = state.pointsToWin || 5;
+    const gap = Math.min(68, 420 / target);
+    for (let point = 1; point <= target; point++) {
+      const circleX = isP1 ? p1Edge - 36 - (point - 1) * gap : p2Edge + 36 + (point - 1) * gap;
       drawArcadePoint(ctx, circleX, y, point <= points);
     }
   };

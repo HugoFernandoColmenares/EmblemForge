@@ -13,8 +13,8 @@ export const OVERLAY_THEMES: readonly OverlayThemeOption[] = [
   },
   {
     id: 'cyber',
-    label: 'Neón',
-    palette: { p1: '#ff007f', p2: '#00f5d4', gold: '#f72585', barStart: '#00f5d4', barEnd: '#3a86ff' },
+    label: 'Azur y vert',
+    palette: { p1: '#1f3a68', p2: '#2f5d3a', gold: '#c9a227', barStart: '#1f3a68', barEnd: '#2f5d3a' },
   },
   {
     id: 'fiore',
@@ -36,25 +36,27 @@ export const OVERLAY_BACKDROPS: readonly OverlayBackdropOption[] = [
   { id: 'clear', label: 'Transparente' },
 ];
 
-const arcade = OVERLAY_THEMES[0].palette;
+const treatise = OVERLAY_THEMES.find((theme) => theme.id === 'fiore')?.palette ?? OVERLAY_THEMES[0].palette;
 
 export const DEFAULT_OVERLAY: OverlayState = {
-  visualStyle: 'arcade',
-  theme: 'arcade',
-  backdrop: 'checker',
-  p1Name: 'RYU',
-  p2Name: 'KYO KUSANAGI',
+  visualStyle: 'manuscript',
+  theme: 'fiore',
+  backdrop: 'parchment',
+  p1Name: 'FIORE',
+  p2Name: 'MEYER',
   p1Points: 0,
   p2Points: 0,
   p1Health: 100,
   p2Health: 100,
-  p1Color: arcade.p1,
-  p2Color: arcade.p2,
-  goldColor: arcade.gold,
-  barStart: arcade.barStart,
-  barEnd: arcade.barEnd,
+  p1Color: treatise.p1,
+  p2Color: treatise.p2,
+  goldColor: treatise.gold,
+  barStart: treatise.barStart,
+  barEnd: treatise.barEnd,
   centerMain: 'VS',
-  roundText: 'ROUND 1',
-  showHealth: true,
+  roundText: 'ASALTO I',
+  showHealth: false,
+  pointsToWin: 5,
   controlsHidden: false,
+  doubles: false,
 };

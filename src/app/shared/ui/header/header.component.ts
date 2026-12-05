@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NAV_LINKS } from '@core/data/navigation.data';
 
@@ -11,6 +11,7 @@ import { NAV_LINKS } from '@core/data/navigation.data';
 })
 export class HeaderComponent {
   protected readonly links = NAV_LINKS;
+  protected readonly navOpen = signal(false);
 
   protected skipContent(event: Event): void {
     event.preventDefault();

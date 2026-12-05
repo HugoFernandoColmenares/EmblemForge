@@ -27,6 +27,11 @@ export class App {
     { initialValue: this.router.url },
   );
   protected readonly chromeless = computed(() => this.url().startsWith('/overlay/output'));
+  protected readonly showFooter = computed(() => {
+    if (this.chromeless()) return false;
+    const path = this.url().split('?')[0];
+    return !(path.startsWith('/forge') || path.startsWith('/codex') || path.startsWith('/overlay'));
+  });
 
   constructor() {
     effect(() => {

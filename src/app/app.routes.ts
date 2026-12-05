@@ -12,19 +12,19 @@ export const routes: Routes = [
   {
     path: 'forge',
     loadComponent: () => import('@features/forge').then((module) => module.ForgePage),
-    title: 'Forja 3D · EmblemForge',
+    title: 'La Forja · EmblemForge',
     data: { description: 'Extruye un emblema PNG, anímalo y expórtalo a WebM o GIF.', canonical: '/forge' },
   },
   {
     path: 'codex',
     loadComponent: () => import('@features/tournament').then((module) => module.CodexPage),
-    title: 'Codex · EmblemForge',
+    title: 'El Códice · EmblemForge',
     data: { description: 'Cuadro de torneo sobre pergamino, con siembra, vencedores y exportación.', canonical: '/codex' },
   },
   {
     path: 'overlay',
     loadComponent: () => import('@features/overlay').then((module) => module.OverlayPage),
-    title: 'Overlay · EmblemForge',
+    title: 'El Marcador · EmblemForge',
     data: { description: 'Marcador de combate en estilo arcade o de tratado, exportable a PNG.', canonical: '/overlay' },
   },
   {

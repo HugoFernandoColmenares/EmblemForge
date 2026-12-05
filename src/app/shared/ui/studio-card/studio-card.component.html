@@ -1,5 +1,30 @@
-<a class="studio-card" [routerLink]="studio().path">
-  <span class="kicker">{{ studio().kicker }}</span>
-  <h2>{{ studio().title }}</h2>
-  <p>{{ studio().summary }}</p>
+<a class="studio-plate" [routerLink]="studio().path">
+  <span class="plate-art" aria-hidden="true">
+    @switch (studio().path) {
+      @case ('/forge') {
+        <svg viewBox="0 0 80 96" width="64" height="76">
+          <path d="M40 4 72 16v28c0 22-14 34-32 44C22 78 8 66 8 44V16z" fill="#9e2a20"/>
+          <path d="M40 18 60 26v16c0 12-8 18-20 24-12-6-20-12-20-24V26z" fill="#c9a227"/>
+        </svg>
+      }
+      @case ('/codex') {
+        <svg viewBox="0 0 88 64" width="88" height="64">
+          <rect x="2" y="2" width="84" height="60" fill="#efe4c9" stroke="#9e2a20"/>
+          <path d="M8 16h28M8 28h28M48 16h32M48 28h32M28 40h32" stroke="#2a1d14" stroke-width="2"/>
+        </svg>
+      }
+      @default {
+        <svg viewBox="0 0 120 36" width="112" height="34">
+          <rect x="0" y="8" width="52" height="10" fill="#9e2a20"/>
+          <rect x="68" y="8" width="52" height="10" fill="#1f3a68"/>
+          <rect x="52" y="4" width="16" height="18" fill="#c9a227"/>
+        </svg>
+      }
+    }
+  </span>
+  <span>
+    <h2>{{ studio().title }}</h2>
+    <p>{{ studio().summary }}</p>
+    <p class="legacy">{{ studio().kicker }}</p>
+  </span>
 </a>

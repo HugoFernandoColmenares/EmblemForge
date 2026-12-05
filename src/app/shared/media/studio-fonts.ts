@@ -5,6 +5,7 @@ const CANVAS_FONTS: readonly { family: string; weight: string; style: string; ur
   { family: 'EB Garamond', weight: '700', style: 'normal', url: '/fonts/f22.woff2' },
   { family: 'IM Fell English', weight: '400', style: 'italic', url: '/fonts/f30.woff2' },
   { family: 'IM Fell English', weight: '400', style: 'normal', url: '/fonts/f31.woff2' },
+  { family: 'Montserrat', weight: '700', style: 'normal', url: '/fonts/f36.woff2' },
   { family: 'Russo One', weight: '400', style: 'normal', url: '/fonts/f49.woff2' },
 ];
 

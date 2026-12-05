@@ -1,4 +1,8 @@
+<h1 class="folio-title">La Forja</h1>
 <div class="canvas-frame">
+  @if (!ready()) {
+    <p class="forge-wait" role="status">Templando la forja…</p>
+  }
   <canvas #preview width="1280" height="720" aria-label="Previsualización del emblema"></canvas>
 </div>
 <div class="timeline">
@@ -15,8 +19,8 @@
     </div>
     <div class="row">
       <span class="readout">{{ playback().time | number: '1.2-2' }}s / {{ playback().duration | number: '1.2-2' }}s</span>
-      <button type="button" class="btn btn-primary" [disabled]="!ready() || playback().exporting" (click)="exportVideo.emit()">WebM</button>
-      <button type="button" class="btn btn-fire" [disabled]="!ready() || playback().exporting" (click)="exportGif.emit()">GIF</button>
+      <button type="button" class="btn btn-primary" [disabled]="!ready() || playback().exporting" (click)="exportVideo.emit()">Sellar WebM</button>
+      <button type="button" class="btn btn-fire" [disabled]="!ready() || playback().exporting" (click)="exportGif.emit()">Sellar GIF</button>
     </div>
   </div>
   <div class="tracks" (pointerdown)="scrub($event)" (pointermove)="scrub($event)">

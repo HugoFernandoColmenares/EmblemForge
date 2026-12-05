@@ -6,14 +6,15 @@
   <label class="stack-xs">
     <span class="hint">Tema</span>
     <select class="control" [value]="state().theme" (change)="chooseTheme(themeId($event))">
-      @for (theme of themes; track theme.id) { <option [value]="theme.id">{{ theme.label }}</option> }
+      @for (theme of themes; track theme.id) { <option [value]="theme.id" [selected]="theme.id === state().theme">{{ theme.label }}</option> }
     </select>
   </label>
   <label class="stack-xs">
     <span class="hint">Fondo de vista previa</span>
     <select class="control" [value]="state().backdrop" (change)="patch({ backdrop: backdropId($event) })">
-      @for (item of backdrops; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+      @for (item of backdrops; track item.id) { <option [value]="item.id" [selected]="item.id === state().backdrop">{{ item.label }}</option> }
     </select>
+    <span class="hint">En OBS, Transparente conserva el alfa del PNG. Croma verde sirve si el programa no respeta la transparencia.</span>
   </label>
 </app-panel-card>
 
@@ -21,8 +22,8 @@
   <div class="grid-2">
     <label class="stack-xs"><span class="hint">Nombre P1</span><input class="control" type="text" [value]="state().p1Name" (input)="patch({ p1Name: text($event) })" /></label>
     <label class="stack-xs"><span class="hint">Nombre P2</span><input class="control" type="text" [value]="state().p2Name" (input)="patch({ p2Name: text($event) })" /></label>
-    <label class="stack-xs"><span class="hint">Color P1</span><input class="control" type="color" [value]="state().p1Color" (input)="patch({ p1Color: text($event) })" /></label>
-    <label class="stack-xs"><span class="hint">Color P2</span><input class="control" type="color" [value]="state().p2Color" (input)="patch({ p2Color: text($event) })" /></label>
+    <label class="stack-xs"><span class="hint">Color P1</span><input class="control" type="color" [value]="state().p1Color" (input)="patch({ p1Color: text($event) })" /><span class="swatch-readout">{{ state().p1Color }}</span></label>
+    <label class="stack-xs"><span class="hint">Color P2</span><input class="control" type="color" [value]="state().p2Color" (input)="patch({ p2Color: text($event) })" /><span class="swatch-readout">{{ state().p2Color }}</span></label>
   </div>
   @if (state().visualStyle === 'arcade') {
     <label class="row">
@@ -34,17 +35,27 @@
       <label class="stack-xs"><span class="hint">Vida P2 · {{ state().p2Health }}%</span><input class="range" type="range" min="0" max="100" [value]="state().p2Health" (input)="patch({ p2Health: number($event, state().p2Health) })" /></label>
     }
   }
-  <p class="hint" id="p1-points-label">Puntos P1</p>
+  <label class="stack-xs">
+    <span class="hint">Puntos para ganar</span>
+    <select class="control" [value]="state().pointsToWin" (change)="patch({ pointsToWin: target($event) })">
+      <option value="5" [selected]="state().pointsToWin === 5">5</option>
+      <option value="7" [selected]="state().pointsToWin === 7">7</option>
+      <option value="10" [selected]="state().pointsToWin === 10">10</option>
+    </select>
+  </label>
+  <label class="row">
+    <input type="checkbox" [checked]="state().doubles" (change)="patch({ doubles: checked($event) })" />
+    <span>Dobles</span>
+  </label>
+  <p class="hint" id="p1-points-label">Puntos P1 · {{ state().p1Points }} <kbd>Q</kbd> <kbd>A</kbd></p>
   <div class="points" role="group" aria-labelledby="p1-points-label">
-    @for (point of pointScale; track point) {
-      <button type="button" class="btn btn-secondary" [class.is-active]="state().p1Points === point" [attr.aria-pressed]="state().p1Points === point" [attr.aria-label]="'P1: ' + point + ' puntos'" (click)="setPoints('p1', point)">{{ point }}</button>
-    }
+    <button type="button" class="btn btn-secondary" (click)="bump('p1', -1)" aria-label="Restar punto a P1">−</button>
+    <button type="button" class="btn btn-secondary" [class.is-active]="state().p1Points >= state().pointsToWin" (click)="bump('p1', 1)" aria-label="Sumar punto a P1">+</button>
   </div>
-  <p class="hint" id="p2-points-label">Puntos P2</p>
+  <p class="hint" id="p2-points-label">Puntos P2 · {{ state().p2Points }} <kbd>P</kbd> <kbd>L</kbd></p>
   <div class="points" role="group" aria-labelledby="p2-points-label">
-    @for (point of pointScale; track point) {
-      <button type="button" class="btn btn-secondary" [class.is-active]="state().p2Points === point" [attr.aria-pressed]="state().p2Points === point" [attr.aria-label]="'P2: ' + point + ' puntos'" (click)="setPoints('p2', point)">{{ point }}</button>
-    }
+    <button type="button" class="btn btn-secondary" (click)="bump('p2', -1)" aria-label="Restar punto a P2">−</button>
+    <button type="button" class="btn btn-secondary" [class.is-active]="state().p2Points >= state().pointsToWin" (click)="bump('p2', 1)" aria-label="Sumar punto a P2">+</button>
   </div>
 </app-panel-card>
 
@@ -54,10 +65,10 @@
     <label class="stack-xs"><span class="hint">Ronda</span><input class="control" type="text" [value]="state().roundText" (input)="patch({ roundText: text($event) })" /></label>
   </div>
   <div class="row">
-    <button type="button" class="btn btn-secondary" (click)="swap()">Intercambiar</button>
+    <button type="button" class="btn btn-secondary" (click)="swap()">Intercambiar <kbd>S</kbd></button>
     <button type="button" class="btn btn-secondary" (click)="patch({ p1Points: 0, p2Points: 0 })">Reiniciar puntos</button>
     <button type="button" class="btn btn-ghost" (click)="hide()">Ocultar panel</button>
-    <button type="button" class="btn btn-primary" (click)="exportPng.emit()">PNG transparente</button>
+    <button type="button" class="btn btn-primary" (click)="exportPng.emit()">Sellar PNG <kbd>E</kbd></button>
   </div>
   <app-status-message [text]="notice()" />
 </app-panel-card>

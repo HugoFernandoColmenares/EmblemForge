@@ -8,23 +8,17 @@ Declarados en `:root`. Un componente no escribe un hex suelto.
 
 | Token | Valor | Uso |
 | --- | --- | --- |
-| `--color-bg` | `#0b0c10` | Lienzo de la aplicación |
-| `--color-surface` | `#14161e` | Barra, pie, sidebar |
-| `--color-surface-raised` | `#1c1f2b` | Paneles |
-| `--color-border` | `#2a2f42` | Filetes de 1px |
-| `--color-text` | `#f3f4f6` | Texto principal |
-| `--color-muted` | `#9ca3af` | Etiquetas |
-| `--color-accent` | `#f59e0b` | Acción principal, foco, sección activa |
-| `--color-accent-strong` | `#d97706` | Extremo del degradado de acción |
-| `--color-danger` | `#ef4444` | Exportación GIF, error, fuego |
-| `--color-on-accent` | `#1a1206` | Texto sobre el botón de oro |
-| `--color-gold` | `#e8bc62` | Codex y campeón |
-| `--color-crimson` | `#b93428` | Victoria, cinabrio |
-| `--color-vellum` | `#f1e3c4` | Cartelas claras |
-| `--color-ink` | `#241811` | Tinta del tratado |
-| `--font-display` | Cinzel | Marca y títulos |
-| `--font-ui` | Montserrat | Interfaz |
-| `--font-mono` | ui-monospace | Tiempos y JSON |
+| `--color-bg` | `#16120E` sable | Noche del escritorio |
+| `--color-vellum` | `#EFE4C9` | Glosa y página |
+| `--color-ink` | `#2A1D14` | Texto de la glosa |
+| `--color-argent` | `#E9E4D8` | Texto sobre sable |
+| `--color-gules` | `#9E2A20` | Rúbrica y acción |
+| `--color-or` | `#C9A227` | Filete y foco |
+| `--color-azure` | `#1F3A68` | Segundo metal de combate |
+| `--color-vert` | `#2F5D3A` | Segundo color de combate |
+| `--font-display` | Cinzel | Marca y nombres de estudio |
+| `--font-ui` | EB Garamond | Interfaz |
+| `--font-mono` | EB Garamond tabular | Tiempos |
 | `--space-2xs` … `--space-2xl` | `0.25rem` `0.5rem` `0.75rem` `1rem` `1.5rem` `2rem` `3rem` | Escala única |
 | `--sidebar-w` | `23rem` | Columna de controles en escritorio |
 | `--header-h` | `3.625rem` | Barra |

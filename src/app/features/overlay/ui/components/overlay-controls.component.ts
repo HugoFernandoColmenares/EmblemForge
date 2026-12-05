@@ -23,7 +23,6 @@ export class OverlayControlsComponent {
 
   protected readonly themes = OVERLAY_THEMES;
   protected readonly backdrops = OVERLAY_BACKDROPS;
-  protected readonly pointScale = [0, 1, 2, 3];
 
   protected patch(partial: Partial<OverlayState>): void {
     this.store.patch(partial);
@@ -41,6 +40,11 @@ export class OverlayControlsComponent {
     return asOverlayTheme(inputText(event), this.state().theme);
   }
 
+  protected target(event: Event): 5 | 7 | 10 {
+    const value = Number(inputText(event));
+    return value === 7 || value === 10 ? value : 5;
+  }
+
   protected backdropId(event: Event): OverlayBackdrop {
     return asOverlayBackdrop(inputText(event), this.state().backdrop);
   }
@@ -53,8 +57,8 @@ export class OverlayControlsComponent {
     this.store.setTheme(themeId);
   }
 
-  protected setPoints(player: OverlayPlayer, value: number): void {
-    this.store.setPoints(player, value);
+  protected bump(player: OverlayPlayer, direction: 1 | -1): void {
+    this.store.bump(player, direction);
   }
 
   protected swap(): void {
