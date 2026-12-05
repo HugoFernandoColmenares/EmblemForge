@@ -8,9 +8,19 @@
     <textarea class="textarea" rows="6" [value]="participants()" (input)="participantsChange.emit(text($event))"></textarea>
   </label>
   <div class="row">
-    <button type="button" class="btn btn-primary" (click)="generate.emit()">Generar cuadro</button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [attr.aria-describedby]="status().error && status().source === 'generate' ? 'codex-generate-error' : null"
+      (click)="generate.emit()"
+    >
+      Generar cuadro
+    </button>
     <button type="button" class="btn btn-secondary" (click)="randomize.emit()">Sortear vencedores</button>
   </div>
+  @if (status().error && status().source === 'generate') {
+    <p class="status is-error" id="codex-generate-error" role="alert">{{ status().text }}</p>
+  }
 </app-panel-card>
 
 <app-panel-card title="II. Vencedores">
@@ -20,9 +30,9 @@
         <article class="match-card">
           <p class="meta">{{ round.nombre }} · {{ match.id }}</p>
           <div class="row">
-            <button type="button" class="pick" [class.is-winner]="side(match) === 'izquierda'" (click)="winner.emit({ roundIndex, matchIndex, side: 'izquierda' })">{{ match.izquierda }}</button>
+            <button type="button" class="pick" [class.is-winner]="side(match) === 'izquierda'" [attr.aria-pressed]="side(match) === 'izquierda'" (click)="winner.emit({ roundIndex, matchIndex, side: 'izquierda' })">{{ match.izquierda }}</button>
             <span class="hint">VS</span>
-            <button type="button" class="pick" [class.is-winner]="side(match) === 'derecha'" (click)="winner.emit({ roundIndex, matchIndex, side: 'derecha' })">{{ match.derecha }}</button>
+            <button type="button" class="pick" [class.is-winner]="side(match) === 'derecha'" [attr.aria-pressed]="side(match) === 'derecha'" (click)="winner.emit({ roundIndex, matchIndex, side: 'derecha' })">{{ match.derecha }}</button>
           </div>
         </article>
       }
@@ -31,7 +41,18 @@
 </app-panel-card>
 
 <app-panel-card title="III. Códice JSON">
-  <textarea class="textarea" rows="8" spellcheck="false" [value]="jsonText()" (input)="jsonChange.emit(text($event))"></textarea>
+  <label class="stack-xs">
+    <span class="hint">Documento JSON del cuadro</span>
+    <textarea
+      class="textarea"
+      rows="8"
+      spellcheck="false"
+      [value]="jsonText()"
+      [attr.aria-invalid]="status().error && status().source === 'json' ? true : null"
+      [attr.aria-describedby]="status().error && status().source === 'json' ? 'codex-json-error' : null"
+      (input)="jsonChange.emit(text($event))"
+    ></textarea>
+  </label>
   <div class="row">
     <button type="button" class="btn btn-primary" (click)="applyJson.emit()">Aplicar JSON</button>
     <button type="button" class="btn btn-secondary" (click)="downloadJson.emit()">Guardar .json</button>
@@ -40,7 +61,9 @@
       <input class="sr-only" type="file" accept=".json,application/json" (change)="choose($event)" />
     </label>
   </div>
-  @if (status().text) {
-    <p class="status" [class.is-error]="status().error" aria-live="polite">{{ status().text }}</p>
+  @if (status().error && status().source === 'json') {
+    <p class="status is-error" id="codex-json-error" role="alert">{{ status().text }}</p>
+  } @else if (status().text && status().source !== 'generate') {
+    <p class="status" aria-live="polite">{{ status().text }}</p>
   }
 </app-panel-card>

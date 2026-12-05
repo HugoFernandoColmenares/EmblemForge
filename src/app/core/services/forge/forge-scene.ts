@@ -6,6 +6,7 @@ import { encodeMedianGif } from '@core/services/media/median-gif.encoder';
 import { recordSteppedWebm } from '@core/services/media/webm-recorder';
 import { updateForgeFrame } from '@core/services/forge/forge-animation';
 import { drawForgeComposite } from '@core/services/forge/forge-composite';
+import { assertEmblemFileMeta, assertEmblemPixels } from '@core/services/forge/emblem-file';
 import { buildEmblemMeshes, createExampleShield, disposeEmblem, loadHtmlImage } from '@core/services/forge/forge-emblem';
 import { ForgeParticles } from '@core/services/forge/forge-particles';
 import { FLOOR_FRAGMENT, FLOOR_VERTEX } from '@core/services/forge/forge-shaders';
@@ -114,12 +115,16 @@ export class ForgeScene {
     if (aspectChanged) this.applyAspect();
     if (materialChanged) this.scheduleRebuild();
     if (!this.playing && !this.exporting) this.render(this.time);
+    this.publish(true);
   }
 
   async loadFile(file: File): Promise<void> {
+    assertEmblemFileMeta(file);
     const url = URL.createObjectURL(file);
     try {
-      this.image = await loadHtmlImage(url);
+      const image = await loadHtmlImage(url);
+      assertEmblemPixels(image.width, image.height);
+      this.image = image;
       this.rebuild();
       this.restart();
     } finally {

@@ -54,4 +54,10 @@ describe('tournament engine', () => {
   it('rejects a document without rounds', () => {
     expect(() => validateTournamentJson({ titulo: 'Vacío' })).toThrow(/rondas/);
   });
+
+  it('builds the same sample bracket for a fixed seed', () => {
+    const first = buildTournamentFromParticipants(['Ada', 'Bea', 'Ciro', 'Dina'], 'Prueba', 20261203);
+    const second = buildTournamentFromParticipants(['Ada', 'Bea', 'Ciro', 'Dina'], 'Prueba', 20261203);
+    expect(first).toEqual(second);
+  });
 });

@@ -8,15 +8,17 @@ import { CodexPlayer } from '@core/services/tournament/codex-player';
 import {
   assignWinner,
   buildFromText,
+  DEFAULT_BRACKET_SEED,
   randomizeWinners,
   validateTournamentJson,
 } from '@core/services/tournament/tournament.engine';
 import { errorMessage } from '@core/services/utils/dom-value';
+import { describeJsonError } from '@core/services/utils/json-error';
 import { SidebarComponent } from '@shared/components/sidebar/sidebar.component';
 import { CodexControlsComponent } from '@pages/codex/components/codex-controls.component';
 import { CodexStageComponent } from '@pages/codex/components/codex-stage.component';
 
-const initial = buildFromText(DEFAULT_PARTICIPANTS, DEFAULT_TOURNAMENT_TITLE);
+const initial = buildFromText(DEFAULT_PARTICIPANTS, DEFAULT_TOURNAMENT_TITLE, DEFAULT_BRACKET_SEED);
 
 @Component({
   selector: 'app-codex-page',
@@ -35,7 +37,7 @@ export class CodexPage {
   protected readonly participants = signal(DEFAULT_PARTICIPANTS);
   protected readonly tournament = signal<Tournament>(initial);
   protected readonly jsonText = signal(JSON.stringify(initial, null, 2));
-  protected readonly status = signal<StatusMessage>({ text: 'Cuadro listo en el pergamino.', error: false });
+  protected readonly status = signal<StatusMessage>({ text: 'Cuadro listo en el pergamino.', error: false, source: 'general' });
   protected readonly playback = signal<CodexPlaybackSnapshot>({
     time: 0,
     duration: 0,
@@ -56,7 +58,7 @@ export class CodexPage {
     try {
       this.replace(buildFromText(this.participants(), this.title()), 'Cuadro generado en el pergamino.');
     } catch (error) {
-      this.fail(error);
+      this.fail(error, 'generate');
     }
   }
 
@@ -64,7 +66,7 @@ export class CodexPage {
     try {
       this.replace(randomizeWinners(this.tournament()), 'Suerte echada: vencedores sorteados.');
     } catch (error) {
-      this.fail(error);
+      this.fail(error, 'generate');
     }
   }
 
@@ -74,7 +76,7 @@ export class CodexPage {
       this.title.set(next.titulo);
       this.replace(next, 'JSON validado y aplicado al pergamino.');
     } catch (error) {
-      this.fail(error);
+      this.failJson(error);
     }
   }
 
@@ -90,7 +92,7 @@ export class CodexPage {
       this.jsonText.set(JSON.stringify(next, null, 2));
       this.replace(next, `Archivo «${file.name}» cargado.`);
     } catch (error) {
-      this.fail(error);
+      this.failJson(error);
     }
   }
 
@@ -121,15 +123,19 @@ export class CodexPage {
     this.ready.set(true);
   }
 
-  private fail(error: unknown): void {
-    this.status.set({ text: errorMessage(error, 'No se pudo actualizar el cuadro.'), error: true });
+  private fail(error: unknown, source: StatusMessage['source']): void {
+    this.status.set({ text: errorMessage(error, 'No se pudo actualizar el cuadro.'), error: true, source });
+  }
+
+  private failJson(error: unknown): void {
+    this.status.set({ text: describeJsonError(error, this.jsonText()), error: true, source: 'json' });
   }
 
   private replace(next: Tournament, message: string): void {
     this.tournament.set(next);
     this.jsonText.set(JSON.stringify(next, null, 2));
     this.player?.setTournament(next, true);
-    this.status.set({ text: message, error: false });
+    this.status.set({ text: message, error: false, source: 'general' });
   }
 
   private async export(filename: string, produce: () => Promise<Blob> | undefined): Promise<void> {
@@ -137,7 +143,7 @@ export class CodexPage {
       const blob = await produce();
       if (blob) this.downloads.save(blob, filename);
     } catch (error) {
-      this.status.set({ text: errorMessage(error, 'No se pudo exportar.'), error: true });
+      this.status.set({ text: errorMessage(error, 'No se pudo exportar.'), error: true, source: 'general' });
     }
   }
 }

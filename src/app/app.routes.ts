@@ -21,5 +21,9 @@ export const routes: Routes = [
     loadComponent: () => import('@pages/overlay/overlay.page').then((module) => module.OverlayPage),
     title: 'Overlay · EmblemForge',
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    loadComponent: () => import('@pages/not-found/not-found.page').then((module) => module.NotFoundPage),
+    title: 'No encontrado · EmblemForge',
+  },
 ];

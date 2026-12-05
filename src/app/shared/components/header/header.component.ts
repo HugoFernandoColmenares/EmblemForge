@@ -11,4 +11,11 @@ import { NAV_LINKS } from '@core/data/navigation.data';
 })
 export class HeaderComponent {
   protected readonly links = NAV_LINKS;
+
+  protected skipContent(event: Event): void {
+    event.preventDefault();
+    const main = document.getElementById('contenido');
+    if (!main) return;
+    main.focus();
+  }
 }

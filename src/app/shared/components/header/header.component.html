@@ -1,9 +1,15 @@
 <header class="topbar">
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <a class="skip-link" href="#contenido" (click)="skipContent($event)">Saltar al contenido</a>
   <a class="brand" routerLink="/">Emblem<span>Forge</span></a>
   <nav class="nav" aria-label="Estudios">
     @for (link of links; track link.path) {
-      <a class="nav-link" [routerLink]="link.path" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: link.exact }">
+      <a
+        class="nav-link"
+        [routerLink]="link.path"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: link.exact }"
+        ariaCurrentWhenActive="page"
+      >
         {{ link.label }}
       </a>
     }

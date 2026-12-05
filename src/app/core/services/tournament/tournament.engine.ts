@@ -50,13 +50,27 @@ export function resolveMatchWinnerName(match: TournamentMatch | undefined): stri
   return side === 'izquierda' ? match.izquierda : match.derecha;
 }
 
-function pickSide(left: string, right: string): WinnerSide {
-  if (left === BYE_LABEL && right !== BYE_LABEL) return 'derecha';
-  if (right === BYE_LABEL && left !== BYE_LABEL) return 'izquierda';
-  return Math.random() < 0.5 ? 'izquierda' : 'derecha';
+function mulberry32(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let next = Math.imul(state ^ (state >>> 15), 1 | state);
+    next ^= next + Math.imul(next ^ (next >>> 7), 61 | next);
+    return ((next ^ (next >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-export function buildTournamentFromParticipants(participants: readonly string[], title = 'Torneo de la Espada Larga'): Tournament {
+function pickSide(left: string, right: string, random = Math.random): WinnerSide {
+  if (left === BYE_LABEL && right !== BYE_LABEL) return 'derecha';
+  if (right === BYE_LABEL && left !== BYE_LABEL) return 'izquierda';
+  return random() < 0.5 ? 'izquierda' : 'derecha';
+}
+
+export function buildTournamentFromParticipants(
+  participants: readonly string[],
+  title = 'Torneo de la Espada Larga',
+  seed?: number,
+): Tournament {
   const clean = participants.map((name) => name.trim()).filter(Boolean);
   if (clean.length < 2) {
     throw new Error('Se necesitan al menos 2 participantes para celebrar el torneo.');
@@ -65,6 +79,7 @@ export function buildTournamentFromParticipants(participants: readonly string[],
   const slots = nextPowerOfTwo(clean.length);
   const seeded = [...clean];
   while (seeded.length < slots) seeded.push(BYE_LABEL);
+  const random = seed === undefined ? Math.random : mulberry32(seed);
 
   const totalRounds = Math.log2(slots);
   const rondas: Tournament['rondas'] = [];
@@ -77,7 +92,7 @@ export function buildTournamentFromParticipants(participants: readonly string[],
       id: `R1-C${index / 2 + 1}`,
       izquierda: left,
       derecha: right,
-      ganador: pickSide(left, right),
+      ganador: pickSide(left, right, random),
     });
   }
 
@@ -96,7 +111,7 @@ export function buildTournamentFromParticipants(participants: readonly string[],
         id: `R${round}-C${index / 2 + 1}`,
         izquierda: left,
         derecha: right,
-        ganador: pickSide(left, right),
+        ganador: pickSide(left, right, random),
       });
     }
     rondas.push({
@@ -108,8 +123,10 @@ export function buildTournamentFromParticipants(participants: readonly string[],
   return { titulo: title.trim() || 'Codex Duelli', rondas };
 }
 
-export function buildFromText(raw: string, title: string): Tournament {
-  return buildTournamentFromParticipants(raw.split('\n'), title);
+export const DEFAULT_BRACKET_SEED = 20261203;
+
+export function buildFromText(raw: string, title: string, seed?: number): Tournament {
+  return buildTournamentFromParticipants(raw.split('\n'), title, seed);
 }
 
 export function propagateWinners(tournament: Tournament): Tournament {

@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+import { FORGE_TEMPLATES } from '@core/data/forge.data';
 import type { ForgePlaybackSnapshot, ForgeProject, TrackSpan } from '@core/interfaces/forge.interface';
 import { clamp } from '@core/services/utils/easing';
 import { inputNumber } from '@core/services/utils/dom-value';
@@ -30,6 +31,9 @@ export class ForgeStageComponent {
   });
   protected readonly titleSpan = computed(() => this.span(this.project().title.start, this.project().title.end));
   protected readonly subtitleSpan = computed(() => this.span(this.project().subtitle.start, this.project().subtitle.end));
+  protected readonly templateName = computed(
+    () => FORGE_TEMPLATES.find((item) => item.id === this.project().template)?.name ?? this.project().template,
+  );
 
   preview(): ElementRef<HTMLCanvasElement> | undefined {
     return this.canvas();
@@ -37,6 +41,13 @@ export class ForgeStageComponent {
 
   protected changeDuration(event: Event): void {
     this.durationChange.emit(Math.min(15, Math.max(2, inputNumber(event, this.project().duration))));
+  }
+
+  protected restoreDuration(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.value.trim() === '') {
+      target.value = String(this.project().duration);
+    }
   }
 
   protected scrub(event: PointerEvent): void {

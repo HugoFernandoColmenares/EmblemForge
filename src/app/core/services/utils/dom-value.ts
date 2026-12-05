@@ -21,7 +21,9 @@ export function inputText(event: Event): string {
 }
 
 export function inputNumber(event: Event, fallback: number): number {
-  const parsed = Number(inputText(event));
+  const raw = inputText(event).trim();
+  if (raw === '') return fallback;
+  const parsed = Number(raw);
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 

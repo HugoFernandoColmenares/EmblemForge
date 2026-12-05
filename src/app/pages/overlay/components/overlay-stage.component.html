@@ -10,6 +10,6 @@
 </div>
 @if (state().controlsHidden) {
   <div class="timeline">
-    <button type="button" class="btn btn-primary" (click)="showControls.emit()">Mostrar panel</button>
+    <button type="button" class="btn btn-primary" #revealPanel (click)="showControls.emit()">Mostrar panel</button>
   </div>
 }

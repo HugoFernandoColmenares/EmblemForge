@@ -4,6 +4,7 @@
     [notice]="notice()"
     (stateChange)="state.set($event)"
     (exportPng)="exportPng()"
+    (hidePanel)="hidePanel()"
   />
 </app-sidebar>
-<app-overlay-stage [state]="state()" (showControls)="state.update((current) => ({ ...current, controlsHidden: false }))" />
+<app-overlay-stage [state]="state()" (showControls)="showPanel()" />

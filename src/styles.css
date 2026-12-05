@@ -381,7 +381,19 @@ a:hover {
 .control:focus,
 .textarea:focus {
   border-color: var(--color-accent);
-  outline: none;
+}
+
+.control:focus-visible,
+.textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+input[type='color'].control {
+  padding: 0.125rem;
+  block-size: 2.75rem;
+  background: transparent;
+  cursor: pointer;
 }
 
 .textarea {
@@ -397,6 +409,7 @@ a:hover {
 }
 
 .dropzone {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -591,12 +604,20 @@ a:hover {
   gap: var(--space-2xs);
 }
 
+label.btn {
+  position: relative;
+}
+
 .sr-only {
   position: absolute;
+  inset: 0;
   width: 1px;
   height: 1px;
+  padding: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (min-width: 20rem) {

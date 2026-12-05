@@ -43,7 +43,15 @@ export class ForgePage {
   }
 
   protected async loadFile(file: File): Promise<void> {
-    await this.scene?.loadFile(file);
+    try {
+      if (!this.scene) throw new Error('La forja aún no está lista.');
+      await this.scene.loadFile(file);
+    } catch (error) {
+      this.playback.update((snapshot) => ({
+        ...snapshot,
+        message: errorMessage(error, 'No se pudo cargar el emblema.'),
+      }));
+    }
   }
 
   protected useExample(): void {

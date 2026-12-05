@@ -20,6 +20,12 @@ import type {
   ForgeTitleCue,
 } from '@core/interfaces/forge.interface';
 import { inputNumber, inputText } from '@core/services/utils/dom-value';
+
+function cueTimingError(start: number, end: number, duration: number, label: string): string {
+  if (start >= end) return `El inicio del ${label} debe ser menor que el fin.`;
+  if (end > duration) return `El fin del ${label} no puede superar la duración (${duration} s).`;
+  return '';
+}
 import { PanelCardComponent } from '@shared/components/panel-card/panel-card.component';
 
 @Component({
@@ -36,6 +42,8 @@ export class ForgeControlsComponent {
   readonly exampleRequested = output<void>();
 
   protected readonly dragging = signal(false);
+  protected readonly titleTimingError = signal('');
+  protected readonly subtitleTimingError = signal('');
   protected readonly templates = FORGE_TEMPLATES;
   protected readonly themes = FORGE_THEMES;
   protected readonly aspects = FORGE_ASPECTS;
@@ -82,6 +90,30 @@ export class ForgeControlsComponent {
 
   protected positionValue(event: Event): ForgeTextPosition {
     return inputText(event) as ForgeTextPosition;
+  }
+
+  protected setCueTime(cue: 'title' | 'subtitle', field: 'start' | 'end', event: Event): void {
+    const raw = inputText(event).trim();
+    if (raw === '') return;
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return;
+    const project = this.project();
+    const current = cue === 'title' ? project.title : project.subtitle;
+    const start = field === 'start' ? value : current.start;
+    const end = field === 'end' ? value : current.end;
+    const error = cueTimingError(start, end, project.duration, cue === 'title' ? 'título' : 'subtítulo');
+    if (cue === 'title') this.titleTimingError.set(error);
+    else this.subtitleTimingError.set(error);
+    if (error) return;
+    if (cue === 'title') this.patchTitle({ [field]: value });
+    else this.patchSubtitle({ [field]: value });
+  }
+
+  protected restoreNumber(event: Event, value: number): void {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.value.trim() === '') {
+      target.value = String(value);
+    }
   }
 
   protected choose(event: Event): void {

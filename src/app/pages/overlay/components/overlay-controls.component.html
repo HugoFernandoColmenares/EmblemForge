@@ -1,7 +1,7 @@
 <app-panel-card title="Estilo">
   <div class="choice-grid">
-    <button type="button" class="choice" [class.is-active]="state().visualStyle === 'arcade'" (click)="chooseStyle('arcade')">Arcade</button>
-    <button type="button" class="choice" [class.is-active]="state().visualStyle === 'manuscript'" (click)="chooseStyle('manuscript')">Manual antiguo</button>
+    <button type="button" class="choice" [class.is-active]="state().visualStyle === 'arcade'" [attr.aria-pressed]="state().visualStyle === 'arcade'" (click)="chooseStyle('arcade')">Arcade</button>
+    <button type="button" class="choice" [class.is-active]="state().visualStyle === 'manuscript'" [attr.aria-pressed]="state().visualStyle === 'manuscript'" (click)="chooseStyle('manuscript')">Manual antiguo</button>
   </div>
   <label class="stack-xs">
     <span class="hint">Tema</span>
@@ -34,16 +34,16 @@
       <label class="stack-xs"><span class="hint">Vida P2 · {{ state().p2Health }}%</span><input class="range" type="range" min="0" max="100" [value]="state().p2Health" (input)="patch({ p2Health: number($event, state().p2Health) })" /></label>
     }
   }
-  <p class="hint">Puntos P1</p>
-  <div class="points">
+  <p class="hint" id="p1-points-label">Puntos P1</p>
+  <div class="points" role="group" aria-labelledby="p1-points-label">
     @for (point of pointScale; track point) {
-      <button type="button" class="btn btn-secondary" [class.is-active]="state().p1Points === point" (click)="setPoints('p1', point)">{{ point }}</button>
+      <button type="button" class="btn btn-secondary" [class.is-active]="state().p1Points === point" [attr.aria-pressed]="state().p1Points === point" [attr.aria-label]="'P1: ' + point + ' puntos'" (click)="setPoints('p1', point)">{{ point }}</button>
     }
   </div>
-  <p class="hint">Puntos P2</p>
-  <div class="points">
+  <p class="hint" id="p2-points-label">Puntos P2</p>
+  <div class="points" role="group" aria-labelledby="p2-points-label">
     @for (point of pointScale; track point) {
-      <button type="button" class="btn btn-secondary" [class.is-active]="state().p2Points === point" (click)="setPoints('p2', point)">{{ point }}</button>
+      <button type="button" class="btn btn-secondary" [class.is-active]="state().p2Points === point" [attr.aria-pressed]="state().p2Points === point" [attr.aria-label]="'P2: ' + point + ' puntos'" (click)="setPoints('p2', point)">{{ point }}</button>
     }
   </div>
 </app-panel-card>
@@ -56,7 +56,7 @@
   <div class="row">
     <button type="button" class="btn btn-secondary" (click)="swap()">Intercambiar</button>
     <button type="button" class="btn btn-secondary" (click)="patch({ p1Points: 0, p2Points: 0 })">Reiniciar puntos</button>
-    <button type="button" class="btn btn-ghost" (click)="patch({ controlsHidden: true })">Ocultar panel</button>
+    <button type="button" class="btn btn-ghost" (click)="hidePanel.emit()">Ocultar panel</button>
     <button type="button" class="btn btn-primary" (click)="exportPng.emit()">PNG transparente</button>
   </div>
   @if (notice()) { <p class="status" aria-live="polite">{{ notice() }}</p> }

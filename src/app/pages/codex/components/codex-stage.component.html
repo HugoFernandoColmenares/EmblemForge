@@ -12,7 +12,17 @@
     <span class="meta">{{ playback().label }}</span>
   </div>
   <div class="row">
-    <input class="range" type="range" min="0" [max]="playback().duration" step="0.1" [value]="playback().time" (input)="seek.emit(time($event))" />
+    <input
+      class="range"
+      type="range"
+      min="0"
+      [max]="playback().duration"
+      step="0.1"
+      [value]="playback().time"
+      aria-label="Posición en el pergamino"
+      [attr.aria-valuetext]="seekLabel()"
+      (input)="seek.emit(time($event))"
+    />
     <span class="readout">{{ playback().time | number: '1.1-1' }}s / {{ playback().duration | number: '1.1-1' }}s</span>
   </div>
   <div class="row-between">

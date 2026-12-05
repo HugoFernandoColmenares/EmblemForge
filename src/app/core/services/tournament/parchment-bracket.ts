@@ -220,7 +220,7 @@ function connectMatch(
 ): void {
   const winnerName = resolveMatchWinnerName(from.match);
   let target = winnerName ? next.find((candidate) => candidate.match.izquierda === winnerName || candidate.match.derecha === winnerName) : undefined;
-  let offset = 0;
+  let offset: number;
   if (target && winnerName) {
     offset = target.match.izquierda === winnerName ? -0.22 : 0.22;
   } else {

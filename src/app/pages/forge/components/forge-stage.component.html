@@ -10,7 +10,7 @@
       <button type="button" class="btn btn-secondary" [disabled]="!ready() || playback().exporting" (click)="restart.emit()">Reiniciar</button>
       <label class="row">
         <span class="hint">Duración</span>
-        <input class="control" type="number" min="2" max="15" step="0.5" [value]="project().duration" (change)="changeDuration($event)" />
+        <input class="control" type="number" min="2" max="15" step="0.5" [value]="project().duration" (blur)="restoreDuration($event)" (change)="changeDuration($event)" />
       </label>
     </div>
     <div class="row">
@@ -21,7 +21,7 @@
   </div>
   <div class="tracks" (pointerdown)="scrub($event)" (pointermove)="scrub($event)">
     <span class="playhead" [style.left.%]="playhead()"></span>
-    <div class="track"><span class="seg seg-fx" style="left: 0; width: 100%">{{ project().template }}</span></div>
+    <div class="track"><span class="seg seg-fx" style="left: 0; width: 100%">{{ templateName() }}</span></div>
     <div class="track"><span class="seg seg-title" [style.left.%]="titleSpan().left" [style.width.%]="titleSpan().width">{{ project().title.text || 'Título' }}</span></div>
     <div class="track"><span class="seg seg-sub" [style.left.%]="subtitleSpan().left" [style.width.%]="subtitleSpan().width">{{ project().subtitle.text || 'Subtítulo' }}</span></div>
   </div>

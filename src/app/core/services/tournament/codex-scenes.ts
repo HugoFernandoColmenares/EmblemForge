@@ -111,8 +111,8 @@ function drawClash(
   const bannerH = height * 0.16;
   const edgeOffset = bannerW * 0.52;
   const clashGap = bannerW * 0.48;
-  let leftX = 0;
-  let rightX = width;
+  let leftX: number;
+  let rightX: number;
   let alpha = 1;
   if (progress < 0.15) {
     const k = easeOutCubic(progress / 0.15);

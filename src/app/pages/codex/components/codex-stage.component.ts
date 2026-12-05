@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import type { CodexGifScale, CodexPlaybackSnapshot } from '@core/interfaces/codex.interface';
 import { inputNumber, inputText } from '@core/services/utils/dom-value';
 
@@ -20,6 +20,10 @@ export class CodexStageComponent {
   readonly exportVideo = output<void>();
   readonly exportGif = output<CodexGifScale>();
   protected readonly scale = signal<CodexGifScale>('0.6667');
+  protected readonly seekLabel = computed(() => {
+    const snapshot = this.playback();
+    return `${snapshot.time.toFixed(1)} segundos de ${snapshot.duration.toFixed(1)}`;
+  });
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('stage');
 
   preview(): ElementRef<HTMLCanvasElement> | undefined {

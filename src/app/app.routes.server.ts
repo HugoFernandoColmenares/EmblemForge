@@ -5,5 +5,5 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'forge', renderMode: RenderMode.Client },
   { path: 'codex', renderMode: RenderMode.Client },
   { path: 'overlay', renderMode: RenderMode.Client },
-  { path: '**', renderMode: RenderMode.Client },
+  { path: '**', renderMode: RenderMode.Server, status: 404 },
 ];

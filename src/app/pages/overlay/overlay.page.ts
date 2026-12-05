@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, effect, inject, signal, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, effect, inject, Injector, signal, viewChild } from '@angular/core';
 import { DEFAULT_OVERLAY } from '@core/data/overlay.data';
 import type { OverlayState } from '@core/interfaces/overlay.interface';
 import { DownloadService } from '@core/services/download.service';
@@ -21,6 +21,7 @@ import { OverlayStageComponent } from '@pages/overlay/components/overlay-stage.c
 })
 export class OverlayPage {
   private readonly downloads = inject(DownloadService);
+  private readonly injector = inject(Injector);
   private readonly renderer = new OverlayRenderer();
   private readonly stage = viewChild(OverlayStageComponent);
   private readonly fontsReady = signal(false);
@@ -38,6 +39,15 @@ export class OverlayPage {
       if (!canvas) return;
       this.renderer.draw(canvas, this.state());
     });
+  }
+
+  protected hidePanel(): void {
+    this.state.update((current) => ({ ...current, controlsHidden: true }));
+    afterNextRender(() => this.stage()?.focusReveal(), { injector: this.injector });
+  }
+
+  protected showPanel(): void {
+    this.state.update((current) => ({ ...current, controlsHidden: false }));
   }
 
   protected async exportPng(): Promise<void> {

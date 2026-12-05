@@ -3,7 +3,7 @@ import type { MedianGifRequest, Rgb } from '@core/interfaces/export.interface';
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 function buildMedianCutPalette(samples: readonly Rgb[]): Uint8Array {
-  let boxes: Rgb[][] = [samples.slice()];
+  const boxes: Rgb[][] = [samples.slice()];
   while (boxes.length < 256) {
     let bestIndex = -1;
     let bestRange = -1;

@@ -16,6 +16,7 @@ export class OverlayControlsComponent {
   readonly notice = input('');
   readonly stateChange = output<OverlayState>();
   readonly exportPng = output<void>();
+  readonly hidePanel = output<void>();
 
   protected readonly themes = OVERLAY_THEMES;
   protected readonly backdrops = OVERLAY_BACKDROPS;

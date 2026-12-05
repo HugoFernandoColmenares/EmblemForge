@@ -12,8 +12,13 @@ export class OverlayStageComponent {
   readonly state = input.required<OverlayState>();
   readonly showControls = output<void>();
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('hud');
+  private readonly reveal = viewChild<ElementRef<HTMLButtonElement>>('revealPanel');
 
   preview(): ElementRef<HTMLCanvasElement> | undefined {
     return this.canvas();
+  }
+
+  focusReveal(): void {
+    this.reveal()?.nativeElement.focus();
   }
 }
