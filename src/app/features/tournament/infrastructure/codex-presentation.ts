@@ -3,19 +3,16 @@ import { easeOutCubic } from '@shared/util/easing';
 import { prefersReducedMotion } from '@shared/util/dom-value';
 import { drawNameBanner, drawParchmentBase, drawTreatiseBorder } from '@features/tournament/infrastructure/parchment-primitives';
 
-const CORNERS = [
-  { ox: -0.12, oy: -0.08, tilt: -0.16 },
-  { ox: 0.12, oy: -0.07, tilt: 0.15 },
-  { ox: -0.1, oy: 0.09, tilt: 0.14 },
-  { ox: 0.11, oy: 0.08, tilt: -0.17 },
-] as const;
-
 interface NameSlot {
   readonly x: number;
   readonly y: number;
   readonly font: number;
   readonly maxWidth: number;
 }
+
+const INK_ON_BLACK = '#f6ecd4';
+const FIRE = '#ffb03a';
+const EMBER = '#9e2a20';
 
 export function drawRollCall(
   ctx: CanvasRenderingContext2D,
@@ -25,15 +22,11 @@ export function drawRollCall(
   nameIndex: number,
   progress: number,
 ): void {
-  const slot = nameIndex % 3;
-  withDutch(ctx, width, height, nameIndex, progress, () => {
-    drawParchmentBase(ctx, width, height);
-    drawSettled(ctx, width, height, roster, nameIndex);
-    drawWaiting(ctx, width, height, roster, nameIndex + 1);
-    const place = places(roster.length, width, height)[nameIndex];
-    if (place) drawArrival(ctx, roster[nameIndex] ?? '', place, progress, slot);
-    drawTreatiseBorder(ctx, width, height, 'Presentación de la liza');
-  });
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, width, height);
+  drawSettled(ctx, width, height, roster, nameIndex, INK_ON_BLACK);
+  const place = places(roster.length, width, height)[nameIndex];
+  if (place) drawFireSweep(ctx, width, roster[nameIndex] ?? '', place, progress);
 }
 
 export function drawTitleCard(
@@ -45,50 +38,83 @@ export function drawTitleCard(
   progress: number,
 ): void {
   const reveal = easeOutCubic(Math.min(1, progress));
-  withDutch(ctx, width, height, 0, progress, () => {
-    drawParchmentBase(ctx, width, height);
-    drawSettled(ctx, width, height, roster, roster.length);
-    const plateW = width * 0.72;
-    const plateH = height * 0.24;
-    ctx.save();
-    ctx.globalAlpha = 0.92 * reveal;
-    ctx.fillStyle = PARCHMENT_PALETTE.vellumLight;
-    ctx.fillRect(width / 2 - plateW / 2, height / 2 - plateH / 2, plateW, plateH);
-    ctx.strokeStyle = PARCHMENT_PALETTE.gold;
-    ctx.lineWidth = Math.max(2, width * 0.003);
-    ctx.strokeRect(width / 2 - plateW / 2, height / 2 - plateH / 2, plateW, plateH);
-    ctx.restore();
-    drawNameBanner(ctx, title || 'Torneo', width / 2, height / 2, plateW * 0.9, plateH * 0.62, {
-      bg: '#fff4d4',
-      border: PARCHMENT_PALETTE.ink,
-      accent: PARCHMENT_PALETTE.crimson,
-      textColor: PARCHMENT_PALETTE.crimson,
-      alpha: reveal,
-      scale: 0.84 + 0.16 * reveal,
-    });
-    drawTreatiseBorder(ctx, width, height, 'Título del pergamino');
+  drawParchmentBase(ctx, width, height);
+  drawSettled(ctx, width, height, roster, roster.length, PARCHMENT_PALETTE.ink);
+  const plateW = width * 0.72;
+  const plateH = height * 0.24;
+  ctx.save();
+  ctx.globalAlpha = 0.92 * reveal;
+  ctx.fillStyle = PARCHMENT_PALETTE.vellumLight;
+  ctx.fillRect(width / 2 - plateW / 2, height / 2 - plateH / 2, plateW, plateH);
+  ctx.strokeStyle = PARCHMENT_PALETTE.gold;
+  ctx.lineWidth = Math.max(2, width * 0.003);
+  ctx.strokeRect(width / 2 - plateW / 2, height / 2 - plateH / 2, plateW, plateH);
+  ctx.restore();
+  drawNameBanner(ctx, title || 'Torneo', width / 2, height * (0.5 + (1 - reveal) * 0.08), plateW * 0.9, plateH * 0.62, {
+    bg: '#fff4d4',
+    border: PARCHMENT_PALETTE.ink,
+    accent: PARCHMENT_PALETTE.crimson,
+    textColor: PARCHMENT_PALETTE.crimson,
+    alpha: reveal,
+    scale: 0.9 + 0.1 * reveal,
   });
+  drawTreatiseBorder(ctx, width, height, 'Título del pergamino');
 }
 
-function withDutch(
+function drawFireSweep(
   ctx: CanvasRenderingContext2D,
   width: number,
-  height: number,
-  index: number,
+  name: string,
+  place: NameSlot,
   progress: number,
-  paint: () => void,
 ): void {
-  const corner = CORNERS[index % CORNERS.length] ?? CORNERS[0];
   const reduced = prefersReducedMotion();
-  const travel = reduced ? 1 : easeOutCubic(Math.min(1, progress / 0.62));
-  const ox = corner.ox * width * (1 - travel);
-  const oy = corner.oy * height * (1 - travel);
-  const tilt = reduced ? 0 : corner.tilt * (1 - travel * 0.62);
+  const eased = reduced ? Math.min(1, progress * 2) : easeOutCubic(Math.min(1, progress));
+  const measured = Math.min(place.maxWidth, measureName(ctx, name, place.font) + place.font * 0.2);
+  const startX = width * 0.08;
+  const x = reduced ? place.x : startX + (place.x - startX) * eased;
+  const tilt = reduced ? 0 : -0.14 * (1 - eased);
+  const shown = Math.max(0.04, eased);
+
   ctx.save();
-  ctx.translate(width / 2 + ox, height / 2 + oy);
+  ctx.translate(x, place.y);
   ctx.rotate(tilt);
-  ctx.translate(-width / 2, -height / 2);
-  paint();
+  ctx.beginPath();
+  ctx.rect(-measured / 2, -place.font * 1.15, measured * shown, place.font * 2.3);
+  ctx.clip();
+  ctx.shadowColor = FIRE;
+  ctx.shadowBlur = place.font * 0.45;
+  inkName(ctx, name, 0, 0, place.maxWidth, place.font, INK_ON_BLACK);
+  ctx.restore();
+
+  const edge = x - measured / 2 + measured * shown;
+  drawFlames(ctx, edge, place.y, place.font, 1 - eased * 0.25);
+}
+
+function drawFlames(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  font: number,
+  alpha: number,
+): void {
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.fillStyle = 'rgba(158, 42, 20, 0.85)';
+  ctx.fillRect(x - font * 1.35, y - font * 0.08, font * 1.35, font * 0.16);
+  for (let tongue = 0; tongue < 7; tongue += 1) {
+    const along = (tongue / 6) * font * 0.9 - font * 0.45;
+    const rise = font * (0.35 + 0.7 * Math.abs(Math.sin(tongue * 1.2 + 0.4)));
+    ctx.fillStyle = tongue % 2 === 0 ? EMBER : FIRE;
+    ctx.beginPath();
+    ctx.moveTo(x - font * 0.05, y + along);
+    ctx.quadraticCurveTo(x + font * 0.22, y + along - rise * 0.45, x + font * 0.08, y + along - rise);
+    ctx.quadraticCurveTo(x + font * 0.28, y + along - rise * 0.2, x + font * 0.02, y + along + font * 0.08);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = '#fff6df';
+  ctx.fillRect(x - 1, y - font * 0.42, 2, font * 0.84);
   ctx.restore();
 }
 
@@ -98,74 +124,14 @@ function drawSettled(
   height: number,
   roster: readonly string[],
   count: number,
+  color: string,
 ): void {
   const slots = places(roster.length, width, height);
   for (let index = 0; index < count && index < roster.length; index += 1) {
     const place = slots[index];
     if (!place) continue;
-    inkName(ctx, roster[index] ?? '', place.x, place.y, place.maxWidth, place.font, PARCHMENT_PALETTE.ink);
+    inkName(ctx, roster[index] ?? '', place.x, place.y, place.maxWidth, place.font, color);
   }
-}
-
-function drawWaiting(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  roster: readonly string[],
-  from: number,
-): void {
-  const slots = places(roster.length, width, height);
-  ctx.save();
-  ctx.globalAlpha = 0.28;
-  for (let index = from; index < roster.length; index += 1) {
-    const place = slots[index];
-    if (!place) continue;
-    inkName(ctx, roster[index] ?? '', place.x, place.y, place.maxWidth, place.font, PARCHMENT_PALETTE.ink);
-  }
-  ctx.restore();
-}
-
-function drawArrival(
-  ctx: CanvasRenderingContext2D,
-  name: string,
-  place: NameSlot,
-  progress: number,
-  style: number,
-): void {
-  const eased = easeOutCubic(Math.min(1, progress));
-  if (style === 0) drawFall(ctx, name, place, eased);
-  else if (style === 1) drawWritten(ctx, name, place, eased);
-  else drawBurned(ctx, name, place, eased);
-}
-
-function drawFall(ctx: CanvasRenderingContext2D, name: string, place: NameSlot, eased: number): void {
-  ctx.save();
-  ctx.translate(place.x, place.y + (1 - eased) * place.font * 4.2);
-  ctx.rotate(-0.14 + eased * 0.07);
-  ctx.globalAlpha = Math.min(1, eased * 1.4);
-  inkName(ctx, name, 0, 0, place.maxWidth, place.font, PARCHMENT_PALETTE.ink);
-  ctx.restore();
-}
-
-function drawWritten(ctx: CanvasRenderingContext2D, name: string, place: NameSlot, eased: number): void {
-  const measured = Math.min(place.maxWidth, measureName(ctx, name, place.font) + place.font * 0.4);
-  const width = measured * Math.max(0.04, eased);
-  const left = place.x - measured / 2;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(left, place.y - place.font, width, place.font * 2);
-  ctx.clip();
-  inkName(ctx, name, place.x, place.y, place.maxWidth, place.font, PARCHMENT_PALETTE.ink);
-  ctx.restore();
-  ctx.save();
-  ctx.strokeStyle = PARCHMENT_PALETTE.gold;
-  ctx.lineWidth = Math.max(1.5, place.font * 0.06);
-  const nib = left + width;
-  ctx.beginPath();
-  ctx.moveTo(nib, place.y - place.font * 0.45);
-  ctx.lineTo(nib, place.y + place.font * 0.45);
-  ctx.stroke();
-  ctx.restore();
 }
 
 function measureName(ctx: CanvasRenderingContext2D, name: string, fontSize: number): number {
@@ -174,28 +140,6 @@ function measureName(ctx: CanvasRenderingContext2D, name: string, fontSize: numb
   const width = ctx.measureText(name).width;
   ctx.restore();
   return width;
-}
-
-function drawBurned(ctx: CanvasRenderingContext2D, name: string, place: NameSlot, eased: number): void {
-  const measured = Math.min(place.maxWidth, measureName(ctx, name, place.font) + place.font * 0.35);
-  const left = place.x - measured / 2;
-  inkName(ctx, name, place.x, place.y, place.maxWidth, place.font, PARCHMENT_PALETTE.goldBright);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(left, place.y - place.font + place.font * 2 * (1 - eased), measured, place.font * 2 * eased);
-  ctx.clip();
-  inkName(ctx, name, place.x, place.y, place.maxWidth, place.font, PARCHMENT_PALETTE.ink);
-  ctx.restore();
-  ctx.save();
-  ctx.globalAlpha = 1 - eased;
-  ctx.strokeStyle = PARCHMENT_PALETTE.crimson;
-  ctx.lineWidth = Math.max(1.5, place.font * 0.05);
-  const emberY = place.y - place.font + place.font * 2 * (1 - eased);
-  ctx.beginPath();
-  ctx.moveTo(left, emberY);
-  ctx.lineTo(left + measured, emberY);
-  ctx.stroke();
-  ctx.restore();
 }
 
 function inkName(
