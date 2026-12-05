@@ -1,6 +1,6 @@
 import type { TournamentMatch } from '@features/tournament/domain/tournament.interface';
 
-export type CodexSegmentType = 'intro' | 'clash' | 'winner' | 'advance' | 'finale';
+export type CodexSegmentType = 'roll' | 'title' | 'intro' | 'clash' | 'winner' | 'advance' | 'finale';
 
 export interface CodexSegment {
   readonly type: CodexSegmentType;
@@ -13,6 +13,7 @@ export interface CodexSegment {
   readonly match?: TournamentMatch;
   readonly exhibition?: boolean;
   readonly champion?: string;
+  readonly nameIndex?: number;
 }
 
 export interface CodexTimeline {

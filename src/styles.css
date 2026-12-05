@@ -238,6 +238,11 @@ body:has(.is-chromeless) {
   flex-direction: column;
 }
 
+.stack[hidden],
+.stack-xs[hidden] {
+  display: none;
+}
+
 .hero,
 .stack {
   gap: var(--space-sm);
@@ -354,6 +359,54 @@ body:has(.is-chromeless) {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.panel-toggle,
+.sidebar-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.panel-toggle::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-0.1rem);
+}
+
+.panel.is-collapsed .panel-toggle::before {
+  transform: rotate(-45deg);
+}
+
+.sidebar-fold {
+  justify-content: center;
+  width: 100%;
+  border: 1px solid var(--color-or);
+  color: var(--color-gules);
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sidebar.is-folded {
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.sidebar.is-folded > :not(.sidebar-fold) {
+  display: none;
 }
 
 .row,
@@ -687,6 +740,14 @@ label.btn {
     overflow: auto;
     border-top: 0;
     border-right: 1px solid var(--color-border);
+  }
+  .sidebar.is-folded {
+    flex-basis: 3.25rem;
+    width: 3.25rem;
+  }
+  .sidebar.is-folded .sidebar-fold {
+    writing-mode: vertical-rl;
+    min-height: 9rem;
   }
   .stage { flex: 1 1 auto; order: 2; overflow: hidden; }
 }

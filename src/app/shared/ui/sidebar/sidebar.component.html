@@ -1,3 +1,6 @@
-<aside class="sidebar" [attr.inert]="locked() ? '' : null">
+<aside class="sidebar" [class.is-folded]="folded()" [attr.inert]="locked() ? '' : null">
+  <button type="button" class="sidebar-fold" [attr.aria-expanded]="!folded()" (click)="toggle()">
+    {{ folded() ? 'Controles' : 'Plegar' }}
+  </button>
   <ng-content />
 </aside>

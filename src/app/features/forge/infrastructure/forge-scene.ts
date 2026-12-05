@@ -20,6 +20,9 @@ export class ForgeScene {
   private readonly baseCamera = new THREE.Vector3(0, 0.45, 6.4);
   private readonly emblem = new THREE.Group();
   private readonly particles: ForgeParticles;
+  private readonly ambient: THREE.AmbientLight;
+  private readonly rim: THREE.DirectionalLight;
+  private readonly glow: THREE.PointLight;
   private readonly floorUniforms: {
     uTime: { value: number };
     uCrackProgress: { value: number };
@@ -60,13 +63,17 @@ export class ForgeScene {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
     this.camera.position.copy(this.baseCamera);
-    this.scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    this.ambient = new THREE.AmbientLight(0xfff4e0, 0.65);
+    this.scene.add(this.ambient);
     const key = new THREE.DirectionalLight(0xfff4e0, 1.35);
     key.position.set(3.5, 6, 4.5);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight(0xff6b2b, 1.1);
-    rim.position.set(-4, 2.5, -3);
-    this.scene.add(rim);
+    this.rim = new THREE.DirectionalLight(0xff6b2b, 1.1);
+    this.rim.position.set(-4, 2.5, -3);
+    this.scene.add(this.rim);
+    this.glow = new THREE.PointLight(0xffe1a3, 1.2, 7);
+    this.glow.position.set(0, 0.35, 2.4);
+    this.scene.add(this.glow);
     const impact = new THREE.PointLight(0xff5500, 0, 9);
     impact.position.set(0, -1.35, 0.4);
     this.scene.add(impact);
@@ -263,10 +270,18 @@ export class ForgeScene {
   }
 
   private render(time: number): void {
+    this.applyAtmosphere();
     drawForgeComposite(this.ctx, this.glCanvas, this.project, time, (frameTime) => {
       updateForgeFrame(this.target, this.project, frameTime);
       this.renderer.render(this.scene, this.camera);
     });
+  }
+
+  private applyAtmosphere(): void {
+    const darkness = finite(this.project.ambientDarkness, 0.35, 1);
+    this.ambient.intensity = 0.15 + 0.9 * (1 - darkness);
+    this.rim.intensity = finite(this.project.rimLight, 1.1, 2.5);
+    this.glow.intensity = finite(this.project.emblemGlow, 1, 2.5) * 1.35;
   }
 
   private advance(delta: number): void {
@@ -326,4 +341,9 @@ export class ForgeScene {
       message: this.exportMessage,
     });
   }
+}
+
+function finite(value: number, fallback: number, max: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(0, value));
 }

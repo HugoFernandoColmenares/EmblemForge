@@ -36,6 +36,7 @@ export class CodexPage {
   protected readonly tournament = this.store.tournament;
   protected readonly jsonText = this.store.jsonText;
   protected readonly status = this.store.status;
+  protected readonly beat = this.store.beat;
   private player: CodexPlayer | null = null;
 
   protected readonly playback = signal<CodexPlaybackSnapshot>({
@@ -120,6 +121,11 @@ export class CodexPage {
   protected restart(): void { this.player?.restart(); }
   protected seek(time: number): void { this.player?.seek(time); }
 
+  protected setBeat(value: number): void {
+    this.store.setBeat(value);
+    this.player?.setBeat(this.store.beat());
+  }
+
   protected async exportVideo(): Promise<void> {
     const message = await this.exports.save('codex-duelli-torneo.webm', () => this.player?.exportVideo() ?? Promise.resolve(null));
     if (message) this.store.failExport(new Error(message));
@@ -134,7 +140,7 @@ export class CodexPage {
     const canvas = this.stage()?.preview()?.nativeElement;
     if (!canvas || this.player) return;
     void loadCanvasFonts();
-    this.player = new CodexPlayer(canvas, (snapshot) => this.playback.set(snapshot), this.renderFrame, prefersReducedMotion());
+    this.player = new CodexPlayer(canvas, (snapshot) => this.playback.set(snapshot), this.renderFrame, prefersReducedMotion(), this.store.beat());
     this.player.setTournament(this.tournament());
     this.ready.set(true);
   }

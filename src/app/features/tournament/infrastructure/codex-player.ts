@@ -5,11 +5,12 @@ import { encodeCanvasGif } from '@shared/media/gif-encode-job';
 import { ExportJob } from '@shared/media/export-job';
 import { PlaybackClock } from '@shared/media/playback-clock';
 import { recordRealtimeWebm } from '@shared/media/webm-recorder';
-import { buildTimeline } from '@features/tournament/infrastructure/codex-timeline';
+import { buildTimeline, clampBeat, DEFAULT_BEAT } from '@features/tournament/infrastructure/codex-timeline';
 import { renderFrameAtTime } from '@features/tournament/infrastructure/codex-scenes';
 
 export class CodexPlayer {
   private tournament: Tournament | null = null;
+  private beat = DEFAULT_BEAT;
   private timeline = buildTimeline({ titulo: '', rondas: [{ nombre: 'Final', combates: [{ izquierda: '—', derecha: '—' }] }] });
   private time = 0;
   private exporting = false;
@@ -23,7 +24,9 @@ export class CodexPlayer {
     private readonly onPlayback: (snapshot: CodexPlaybackSnapshot) => void,
     private readonly renderFrame: ParchmentRenderer = renderFrameAtTime,
     reducedMotion = false,
+    beat = DEFAULT_BEAT,
   ) {
+    this.beat = clampBeat(beat);
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Canvas 2D no disponible.');
     this.context = context;
@@ -32,7 +35,7 @@ export class CodexPlayer {
 
   setTournament(tournament: Tournament, resetTime = true): void {
     this.tournament = tournament;
-    this.timeline = buildTimeline(tournament);
+    this.timeline = buildTimeline(tournament, this.beat);
     this.time = resetTime ? 0 : Math.min(this.time, this.timeline.totalDuration);
     if (resetTime) {
       this.clock.playing = false;
@@ -43,6 +46,17 @@ export class CodexPlayer {
     void document.fonts?.ready.then(() => {
       if (!this.exporting) this.draw();
     });
+  }
+
+  setBeat(beat: number): void {
+    this.beat = clampBeat(beat);
+    if (!this.tournament) return;
+    this.timeline = buildTimeline(this.tournament, this.beat);
+    this.time = 0;
+    this.clock.playing = false;
+    this.clock.stop();
+    this.draw();
+    this.publish();
   }
 
   toggle(): void {
@@ -109,7 +123,7 @@ export class CodexPlayer {
     const fps = 14;
     const frameCount = Math.ceil(timeline.totalDuration * fps);
     if (frameCount > 900) {
-      throw new Error(`El GIF tendría ${frameCount} fotogramas. Baja la resolución antes de exportar.`);
+      throw new Error(`El GIF tendría ${frameCount} fotogramas. Baja la pausa entre lances o la resolución.`);
     }
     const width = Math.round(this.canvas.width * scale);
     const height = Math.round(this.canvas.height * scale);

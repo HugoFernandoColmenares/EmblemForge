@@ -9,7 +9,7 @@ const TITLE_LIMIT = 80;
 
 @Injectable()
 export class ForgeStore {
-  readonly project = signal<ForgeProject>(loadVersioned(FORGE_KEY, 1, (data) => (isForgeProject(data) ? data : null)) ?? DEFAULT_FORGE);
+  readonly project = signal<ForgeProject>(loadVersioned(FORGE_KEY, 1, (data) => (isForgeProject(data) ? normalizeForge(data) : null)) ?? DEFAULT_FORGE);
 
   constructor() {
     effect((onCleanup) => {
@@ -20,7 +20,7 @@ export class ForgeStore {
   }
 
   patch(partial: Partial<ForgeProject>): void {
-    this.project.update((current) => ({
+    this.project.update((current) => normalizeForge({
       ...current,
       ...partial,
       title: clampCue(partial.title ? { ...current.title, ...partial.title } : current.title),
@@ -45,6 +45,23 @@ export class ForgeStore {
 function clampDuration(duration: number): number {
   if (!Number.isFinite(duration)) return DEFAULT_FORGE.duration;
   return Math.min(15, Math.max(2, duration));
+}
+
+function normalizeForge(project: ForgeProject): ForgeProject {
+  return {
+    ...DEFAULT_FORGE,
+    ...project,
+    title: { ...DEFAULT_FORGE.title, ...project.title },
+    subtitle: { ...DEFAULT_FORGE.subtitle, ...project.subtitle },
+    emblemGlow: finite(project.emblemGlow, DEFAULT_FORGE.emblemGlow, 2.5),
+    ambientDarkness: finite(project.ambientDarkness, DEFAULT_FORGE.ambientDarkness, 1),
+    rimLight: finite(project.rimLight, DEFAULT_FORGE.rimLight, 2.5),
+  };
+}
+
+function finite(value: number, fallback: number, max: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(0, value));
 }
 
 function clampCue<T extends ForgeTitleCue | ForgeTextCue>(cue: T): T {

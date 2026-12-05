@@ -11,6 +11,8 @@ import {
   drawParchmentBase,
   drawTreatiseBorder,
 } from '@features/tournament/infrastructure/parchment-primitives';
+import { drawRollCall, drawTitleCard } from '@features/tournament/infrastructure/codex-presentation';
+import { presentationRoster } from '@features/tournament/infrastructure/codex-timeline';
 import { resolveMatchWinnerSide, toRoman } from '@features/tournament/infrastructure/tournament.engine';
 
 export function renderFrameAtTime(
@@ -26,9 +28,20 @@ export function renderFrameAtTime(
     timeline.segments.find((item) => clamped >= item.start && clamped <= item.end) ??
     timeline.segments[timeline.segments.length - 1];
   if (!segment) return '';
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = '#140e0a';
+  ctx.fillRect(0, 0, width, height);
   const span = segment.end - segment.start || 1;
   const progress = Math.max(0, Math.min(1, (clamped - segment.start) / span));
 
+  if (segment.type === 'roll' && segment.nameIndex !== undefined) {
+    drawRollCall(ctx, width, height, presentationRoster(tournament), segment.nameIndex, progress);
+    return segment.label;
+  }
+  if (segment.type === 'title') {
+    drawTitleCard(ctx, width, height, presentationRoster(tournament), tournament.titulo, progress);
+    return segment.label;
+  }
   if (segment.type === 'intro') {
     drawTournamentBracket(ctx, width, height, tournament, { revealedUpToRound: 1, completedRound: -1, completedMatch: -1 });
     return segment.label;

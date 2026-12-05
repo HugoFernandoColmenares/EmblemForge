@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 
 @Component({
   selector: 'app-panel-card',
@@ -8,4 +8,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class PanelCardComponent {
   readonly title = input.required<string>();
+  protected readonly open = signal(true);
+
+  protected toggle(): void {
+    this.open.update((open) => !open);
+  }
 }

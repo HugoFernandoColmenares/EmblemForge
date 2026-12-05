@@ -19,6 +19,9 @@ export const DEFAULT_FORGE: ForgeProject = {
   metalness: 0.35,
   fxIntensity: 1.2,
   crackIntensity: 1.3,
+  emblemGlow: 1,
+  ambientDarkness: 0.35,
+  rimLight: 1.1,
   bgTheme: 'obsidian',
   title: {
     text: 'TORNEO DE ARMAS LIBRE',

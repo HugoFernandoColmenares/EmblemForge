@@ -25,6 +25,9 @@ export interface ForgeProject {
   readonly metalness: number;
   readonly fxIntensity: number;
   readonly crackIntensity: number;
+  readonly emblemGlow: number;
+  readonly ambientDarkness: number;
+  readonly rimLight: number;
   readonly bgTheme: ForgeTheme;
   readonly title: ForgeTitleCue;
   readonly subtitle: ForgeTextCue;

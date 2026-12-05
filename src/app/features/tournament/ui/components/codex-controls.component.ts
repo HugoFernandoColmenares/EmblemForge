@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import type { StatusMessage } from '@shared/ui/status-message.interface';
 import type { CuadroFormato, Tournament, TournamentMatch, WinnerPick, WinnerSide } from '@features/tournament/domain/tournament.interface';
 import { resolveMatchWinnerSide } from '@features/tournament/infrastructure/tournament.engine';
-import { inputText } from '@shared/util/dom-value';
+import { inputNumber, inputText } from '@shared/util/dom-value';
 import { PanelCardComponent } from '@shared/ui/panel-card/panel-card.component';
 import { StatusMessageComponent } from '@shared/ui/status-message/status-message.component';
 
@@ -20,6 +20,7 @@ export class CodexControlsComponent {
   readonly tournament = input.required<Tournament>();
   readonly jsonText = input.required<string>();
   readonly status = input.required<StatusMessage>();
+  readonly beat = input.required<number>();
   readonly titleChange = output<string>();
   readonly formatoChange = output<CuadroFormato>();
   readonly participantsChange = output<string>();
@@ -32,9 +33,14 @@ export class CodexControlsComponent {
   readonly downloadJson = output<void>();
   readonly loadJson = output<File>();
   readonly winner = output<WinnerPick>();
+  readonly beatChange = output<number>();
 
   protected text(event: Event): string {
     return inputText(event);
+  }
+
+  protected beatOf(event: Event): number {
+    return inputNumber(event, this.beat());
   }
 
   protected formatoOf(event: Event): CuadroFormato {

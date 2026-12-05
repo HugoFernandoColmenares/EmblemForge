@@ -12,9 +12,11 @@ import {
 } from '@features/tournament/infrastructure/tournament.engine';
 import { errorMessage } from '@shared/util/dom-value';
 import { describeJsonError } from '@shared/util/json-error';
+import { clampBeat, DEFAULT_BEAT } from '@features/tournament/infrastructure/codex-timeline';
 import { loadVersioned, saveVersioned } from '@core/services/local-store';
 
 const CODEX_KEY = 'emblemforge.codex';
+const BEAT_KEY = 'emblemforge.codex.beat';
 const TITLE_LIMIT = 80;
 const seeded = buildFromText(DEFAULT_PARTICIPANTS, DEFAULT_TOURNAMENT_TITLE, DEFAULT_BRACKET_SEED);
 const restored = loadVersioned(CODEX_KEY, 1, (data) => {
@@ -39,6 +41,7 @@ export class CodexStore {
   readonly tournament = signal<Tournament>(initial);
   readonly jsonText = signal(JSON.stringify(initial, null, 2));
   readonly status = signal<StatusMessage>({ text: 'Cuadro listo en el pergamino.', error: false, source: 'general' });
+  readonly beat = signal(loadVersioned(BEAT_KEY, 1, (data) => (typeof data === 'number' ? clampBeat(data) : null)) ?? DEFAULT_BEAT);
 
   constructor() {
     effect((onCleanup) => {
@@ -46,6 +49,15 @@ export class CodexStore {
       const timer = globalThis.setTimeout(() => saveVersioned(CODEX_KEY, 1, tournament), 250);
       onCleanup(() => globalThis.clearTimeout(timer));
     });
+    effect((onCleanup) => {
+      const beat = this.beat();
+      const timer = globalThis.setTimeout(() => saveVersioned(BEAT_KEY, 1, beat), 250);
+      onCleanup(() => globalThis.clearTimeout(timer));
+    });
+  }
+
+  setBeat(value: number): void {
+    this.beat.set(clampBeat(value));
   }
 
   setTitle(value: string): void {

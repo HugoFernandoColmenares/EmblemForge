@@ -37,6 +37,18 @@
     <input class="range" type="range" min="0" max="2" step="0.1" [value]="project().crackIntensity" [attr.aria-valuetext]="project().crackIntensity.toFixed(1)" (input)="patch({ crackIntensity: numberValue($event, project().crackIntensity) })" />
   </label>
   <label class="stack-xs">
+    <span class="hint">Brillo del emblema · {{ project().emblemGlow | number: '1.1-1' }}</span>
+    <input class="range" type="range" min="0" max="2.5" step="0.1" [value]="project().emblemGlow" [attr.aria-valuetext]="project().emblemGlow.toFixed(1)" (input)="patch({ emblemGlow: numberValue($event, project().emblemGlow) })" />
+  </label>
+  <label class="stack-xs">
+    <span class="hint">Oscuridad ambiental · {{ project().ambientDarkness | number: '1.2-2' }}</span>
+    <input class="range" type="range" min="0" max="1" step="0.05" [value]="project().ambientDarkness" [attr.aria-valuetext]="project().ambientDarkness.toFixed(2)" (input)="patch({ ambientDarkness: numberValue($event, project().ambientDarkness) })" />
+  </label>
+  <label class="stack-xs">
+    <span class="hint">Luz de canto · {{ project().rimLight | number: '1.1-1' }}</span>
+    <input class="range" type="range" min="0" max="2.5" step="0.1" [value]="project().rimLight" [attr.aria-valuetext]="project().rimLight.toFixed(1)" (input)="patch({ rimLight: numberValue($event, project().rimLight) })" />
+  </label>
+  <label class="stack-xs">
     <span class="hint">Fondo</span>
     <select class="control" [value]="project().bgTheme" (change)="patch({ bgTheme: themeValue($event) })">
       @for (theme of themes; track theme.id) {

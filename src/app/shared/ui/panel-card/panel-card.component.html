@@ -1,9 +1,13 @@
-<section class="panel">
+<section class="panel" [class.is-collapsed]="!open()">
   <div class="row-between">
-    <h2 class="panel-title">{{ title() }}</h2>
+    <h2 class="panel-title">
+      <button type="button" class="panel-toggle" [attr.aria-expanded]="open()" (click)="toggle()">
+        {{ title() }}
+      </button>
+    </h2>
     <ng-content select="[panelAction]" />
   </div>
-  <div class="stack">
+  <div class="stack" [hidden]="!open()">
     <ng-content />
   </div>
 </section>

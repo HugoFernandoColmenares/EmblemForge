@@ -20,7 +20,21 @@ export function drawForgeComposite(
   gradient.addColorStop(1, outer);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, width, height);
+  const glow = Number.isFinite(project.emblemGlow) ? project.emblemGlow : 1;
+  if (glow > 0.02) {
+    const minDim = Math.min(width, height);
+    const halo = ctx.createRadialGradient(width * 0.5, height * 0.46, minDim * 0.04, width * 0.5, height * 0.46, minDim * 0.42);
+    halo.addColorStop(0, `rgba(255, 214, 140, ${Math.min(0.55, glow * 0.22)})`);
+    halo.addColorStop(1, 'rgba(255, 214, 140, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, width, height);
+  }
   ctx.drawImage(glCanvas, 0, 0, width, height);
+  const darkness = Number.isFinite(project.ambientDarkness) ? project.ambientDarkness : 0.35;
+  if (darkness > 0.01) {
+    ctx.fillStyle = `rgba(8, 6, 5, ${Math.min(0.62, darkness * 0.55)})`;
+    ctx.fillRect(0, 0, width, height);
+  }
 
   const minDim = Math.min(width, height);
   const titleSize = Math.round(minDim * 0.068);

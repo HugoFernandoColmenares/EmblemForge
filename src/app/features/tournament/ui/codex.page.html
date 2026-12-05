@@ -7,6 +7,7 @@
     [tournament]="tournament()"
     [jsonText]="jsonText()"
     [status]="status()"
+    [beat]="beat()"
     (titleChange)="store.setTitle($event)"
     (formatoChange)="store.setFormato($event)"
     (participantsChange)="store.setParticipants($event)"
@@ -19,6 +20,7 @@
     (downloadJson)="downloadJson()"
     (loadJson)="loadJson($event)"
     (winner)="pickWinner($event)"
+    (beatChange)="setBeat($event)"
   />
 </app-sidebar>
 <app-codex-stage
